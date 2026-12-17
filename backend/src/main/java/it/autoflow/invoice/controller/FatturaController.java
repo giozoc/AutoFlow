@@ -1,5 +1,6 @@
 package it.autoflow.invoice.controller;
 
+import it.autoflow.security.UtenteCorrente;
 import it.autoflow.commons.entity.DocumentoPDF;
 import it.autoflow.commons.repository.DocumentoPDFRepository;
 import it.autoflow.commons.service.FileStorageService;
@@ -28,6 +29,7 @@ import java.util.List;
 public class FatturaController {
 
     private final FatturaService fatturaService;
+    private final UtenteCorrente utenteCorrente;
     private final PdfDocumentService pdfDocumentService;
     private final FileStorageService fileStorageService;
     private final DocumentoPDFRepository documentoPDFRepository;
@@ -40,12 +42,15 @@ public class FatturaController {
 
     @GetMapping("/cliente/{id}")
     public List<FatturaDTO> getByCliente(@PathVariable("id") Long clienteId) {
+        utenteCorrente.verificaAccessoCliente(clienteId);
         return fatturaService.findByClienteId(clienteId);
     }
 
     @GetMapping("/{id}")
     public FatturaDTO findById(@PathVariable Long id) {
-        return fatturaService.findById(id);
+        FatturaDTO dto = fatturaService.findById(id);
+        utenteCorrente.verificaAccessoCliente(dto.getClienteId());
+        return dto;
     }
 
     @PostMapping
@@ -73,6 +78,7 @@ public class FatturaController {
     public ResponseEntity<Resource> downloadPdf(@PathVariable Long id) {
         // 1) leggo la fattura come DTO
         FatturaDTO fattura = fatturaService.findById(id);
+        utenteCorrente.verificaAccessoCliente(fattura.getClienteId());
 
         Long documentoId = fattura.getDocumentoPdfId();
 

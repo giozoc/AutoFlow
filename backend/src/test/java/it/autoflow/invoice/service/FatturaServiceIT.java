@@ -115,7 +115,7 @@ class FatturaServiceIT {
         p.setCliente(cliente);
         p.setConfigurazione(conf);
         p.setPrezzoProposta(25_000.0);
-        p.setStato(StatoProposta.ACCETTATA);
+        p.setStato(StatoProposta.COMPLETATA);
         p.setDataCreazione(LocalDateTime.now());
         p = propostaRepository.save(p);
 
@@ -199,7 +199,7 @@ class FatturaServiceIT {
         p.setCliente(cliente);
         p.setConfigurazione(conf);
         p.setPrezzoProposta(20_000.0);
-        p.setStato(StatoProposta.BOZZA);   // 👈 non ACCETTATA
+        p.setStato(StatoProposta.BOZZA);   // 👈 non COMPLETATA
         p.setDataCreazione(LocalDateTime.now());
         p = propostaRepository.save(p);
 
@@ -241,7 +241,7 @@ class FatturaServiceIT {
         p.setCliente(cliente);
         p.setConfigurazione(conf);
         p.setPrezzoProposta(30_000.0);
-        p.setStato(StatoProposta.ACCETTATA);
+        p.setStato(StatoProposta.COMPLETATA);
         p.setDataCreazione(LocalDateTime.now());
         p = propostaRepository.save(p);
 

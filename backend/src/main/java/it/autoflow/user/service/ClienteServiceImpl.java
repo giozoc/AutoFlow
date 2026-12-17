@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -28,8 +29,9 @@ public class ClienteServiceImpl implements ClienteService, CrudService<Cliente, 
             entity.setUsername(entity.getEmail());
         }
         if (entity.getPassword() == null) {
-            // password di default per i clienti (puoi cambiarla come vuoi)
-            entity.setPassword(PasswordHasher.sha512("Cliente123!"));
+            // Cliente inserito in sede: password casuale che nessuno conosce.
+            // Per accedere online il cliente la imposta con il recupero password.
+            entity.setPassword(PasswordHasher.hash(UUID.randomUUID().toString()));
         }
         if (entity.getRuolo() == null) {
             entity.setRuolo(Ruolo.CLIENTE);

@@ -68,7 +68,7 @@ class FatturaServiceImplTest {
         proposta.setId(10L);
         proposta.setCliente(cliente);
         proposta.setPrezzoProposta(25_000.0);
-        proposta.setStato(StatoProposta.ACCETTATA);
+        proposta.setStato(StatoProposta.COMPLETATA);
         proposta.setDataCreazione(LocalDateTime.now());
 
         // repository proposta (prima chiamata + quella dentro create())
@@ -181,7 +181,7 @@ class FatturaServiceImplTest {
         proposta.setId(10L);
         proposta.setCliente(cliente);
         proposta.setPrezzoProposta(30_000.0);
-        proposta.setStato(StatoProposta.ACCETTATA);
+        proposta.setStato(StatoProposta.COMPLETATA);
 
         given(propostaRepository.findById(10L)).willReturn(Optional.of(proposta));
         given(fatturaRepository.findTopByNumeroFatturaStartingWithOrderByNumeroFatturaDesc(prefix))

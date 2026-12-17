@@ -3,6 +3,7 @@ import axios from 'axios';
 import type {
     PasswordResetRequestDTO,
     PasswordResetResultDTO,
+    PasswordResetConfirmDTO,
     PasswordFirstChangeDTO,
 } from '../entities/password';
 import { getAuthState } from './authService';
@@ -16,9 +17,18 @@ export async function forgotPassword(
         `${API_BASE_URL}/auth/password/reset-request`,
         payload,
     );
-    // Il backend restituisce sempre 200 con:
-    //  - { success: true, defaultPassword: "Cliente123!" } se cliente esistente
-    //  - { success: false, defaultPassword: null } se email nulla / vuota / inesistente
+    // Risposta identica per e-mail registrate e non, per non rivelare quali account esistono
+    return res.data;
+}
+
+// Imposta la nuova password usando il token monouso ricevuto via e-mail
+export async function confirmPasswordReset(
+    payload: PasswordResetConfirmDTO,
+): Promise<boolean> {
+    const res = await axios.post<boolean>(
+        `${API_BASE_URL}/auth/password/reset-confirm`,
+        payload,
+    );
     return res.data;
 }
 
@@ -41,7 +51,7 @@ export async function changePasswordAfterReset(
         payload,
     );
     // Il backend restituisce:
-    //  - true  se token valido e utente NON attivo (post reset) -> password aggiornata, attivo=true
-    //  - false se token inesistente o utente già attivo
+    //  - true  se token valido e primo accesso -> password aggiornata
+    //  - false se token inesistente o cambio password non richiesto
     return res.data;
 }

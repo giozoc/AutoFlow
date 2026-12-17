@@ -34,6 +34,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 class ClienteControllerIT {
 
+    @org.junit.jupiter.api.BeforeEach
+    void autentica() {
+        it.autoflow.security.AutenticazioneDiTest.comeAddetto();
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void esci() {
+        it.autoflow.security.AutenticazioneDiTest.esci();
+    }
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -47,7 +57,7 @@ class ClienteControllerIT {
     void tc2_01_updateClienteValido_restuisce200EProfiloAggiornato() throws Exception {
         Cliente c = new Cliente();
         c.setUsername("chiara.verdi@example.com");
-        c.setPassword(PasswordHasher.sha512("AutoFlow2025!"));
+        c.setPassword(PasswordHasher.hash("AutoFlow2025!"));
         c.setRuolo(Ruolo.CLIENTE);
         c.setAttivo(true);
         c.setNome("Chiara");
@@ -97,7 +107,7 @@ class ClienteControllerIT {
     void tc2_02_getClienteById_restuisce200EProfilo() throws Exception {
         Cliente c = new Cliente();
         c.setUsername("mario.rossi@example.com");
-        c.setPassword(PasswordHasher.sha512("Mario123!"));
+        c.setPassword(PasswordHasher.hash("Mario123!"));
         c.setRuolo(Ruolo.CLIENTE);
         c.setAttivo(true);
         c.setNome("Mario");

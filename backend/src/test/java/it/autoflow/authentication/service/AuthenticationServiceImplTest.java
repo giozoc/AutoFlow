@@ -21,6 +21,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -32,6 +33,9 @@ class AuthenticationServiceImplTest {
 
     @Mock
     private ClienteRepository clienteRepository;
+
+    @Mock
+    private NotificaService notificaService;
 
     @InjectMocks
     private AuthenticationServiceImpl authenticationService;
@@ -47,7 +51,7 @@ class AuthenticationServiceImplTest {
         clienteAttivo.setUsername("chiara.verdi@example.com");
         clienteAttivo.setRuolo(Ruolo.CLIENTE);
         clienteAttivo.setAttivo(true);
-        clienteAttivo.setPassword(PasswordHasher.sha512("AutoFlow2025!"));
+        clienteAttivo.setPassword(PasswordHasher.hash("AutoFlow2025!"));
 
         // Cliente DISATTIVO
         Cliente clienteDisattivo = new Cliente();
@@ -55,7 +59,7 @@ class AuthenticationServiceImplTest {
         clienteDisattivo.setUsername("chiara.verdi@example.com");
         clienteDisattivo.setRuolo(Ruolo.CLIENTE);
         clienteDisattivo.setAttivo(false);
-        clienteDisattivo.setPassword(PasswordHasher.sha512("AutoFlow2025!"));
+        clienteDisattivo.setPassword(PasswordHasher.hash("AutoFlow2025!"));
 
         userAttivo = clienteAttivo;
         userDisattivo = clienteDisattivo;
@@ -81,9 +85,11 @@ class AuthenticationServiceImplTest {
         assertFalse(response.isMustChangePassword());
     }
 
-    // TC1_02 – login utente disattivo, password corretta (primo accesso)
+    // TC1_02 – primo accesso: password corretta ma da cambiare
     @Test
-    void tc1_02_loginUtenteDisattivoPasswordCorretta_mustChangePasswordTrue() {
+    void tc1_02_loginPrimoAccessoPasswordCorretta_mustChangePasswordTrue() {
+        userDisattivo.setAttivo(true);
+        userDisattivo.setCambioPasswordObbligatorio(true);
         LoginRequestDTO request = new LoginRequestDTO();
         request.setEmail("chiara.verdi@example.com");
         request.setPassword("AutoFlow2025!");
@@ -263,52 +269,72 @@ class AuthenticationServiceImplTest {
         PasswordResetResultDTO result2 = authenticationService.requestPasswordReset("");
 
         assertFalse(result1.isSuccess());
-        assertNull(result1.getDefaultPassword());
 
         assertFalse(result2.isSuccess());
-        assertNull(result2.getDefaultPassword());
 
         verify(userRepository, never()).save(any());
     }
     @Test
-    void tc3_02_requestPasswordReset_emailNonEsistente_restituisceSuccessFalse() {
+    void tc3_02_requestPasswordReset_emailNonEsistente_stessaRispostaSenzaInvio() {
         String email = "unknown@example.com";
 
         when(userRepository.findByUsername(email)).thenReturn(Optional.empty());
 
         PasswordResetResultDTO result = authenticationService.requestPasswordReset(email);
 
-        assertFalse(result.isSuccess());
-        assertNull(result.getDefaultPassword());
+        assertTrue(result.isSuccess());
+        verifyNoInteractions(notificaService);
         verify(userRepository, never()).save(any());
     }
 
     @Test
-    void tc3_03_requestPasswordReset_clienteEsistente_impostaDefaultPasswordEDisattiva() {
+    void tc3_03_requestPasswordReset_clienteEsistente_inviaTokenMonouso() {
         String email = "chiara.verdi@example.com";
+        String hashIniziale = userAttivo.getPassword();
+        when(userRepository.findByUsername(email)).thenReturn(Optional.of(userAttivo));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(userAttivo));
 
-        User user = new Cliente(); // va bene anche new User() se non astratta, ma Cliente è ok
-        user.setId(1L);
-        user.setUsername(email);
-        user.setPassword(PasswordHasher.sha512("VecchiaPassword!"));
-        user.setRuolo(Ruolo.CLIENTE);
-        user.setAttivo(true);
+        assertTrue(authenticationService.requestPasswordReset(email).isSuccess());
 
-        when(userRepository.findByUsername(email)).thenReturn(Optional.of(user));
+        // la richiesta da sola non modifica l'account
+        assertEquals(hashIniziale, userAttivo.getPassword());
+        ArgumentCaptor<String> token = ArgumentCaptor.forClass(String.class);
+        verify(notificaService).inviaResetPassword(eq(email), token.capture());
 
-        ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
-        PasswordResetResultDTO result = authenticationService.requestPasswordReset(email);
+        PasswordResetConfirmDTO dto = new PasswordResetConfirmDTO();
+        dto.setToken(token.getValue());
+        dto.setNuovaPassword("NuovaPassword123!");
+        assertTrue(authenticationService.confirmPasswordReset(dto));
+        assertTrue(PasswordHasher.matches("NuovaPassword123!", userAttivo.getPassword()));
 
-        // verifica DTO
-        assertTrue(result.isSuccess());
-        assertEquals("Cliente123!", result.getDefaultPassword());
+        // il token non è riutilizzabile
+        assertFalse(authenticationService.confirmPasswordReset(dto));
+    }
 
-        // verifica aggiornamento utente salvato
-        verify(userRepository).save(userCaptor.capture());
-        User saved = userCaptor.getValue();
+    // Un account disattivato non rientra nemmeno con la password corretta
+    @Test
+    void loginUtenteDisattivoPasswordCorretta_rifiutato() {
+        when(userRepository.findByUsername("chiara.verdi@example.com")).thenReturn(Optional.of(userDisattivo));
+        LoginRequestDTO request = new LoginRequestDTO();
+        request.setEmail("chiara.verdi@example.com");
+        request.setPassword("AutoFlow2025!");
 
-        assertFalse(saved.isAttivo());
-        assertEquals(PasswordHasher.sha512("Cliente123!"), saved.getPassword());
+        assertThrows(IllegalStateException.class, () -> authenticationService.login(request));
+    }
+
+    // Gli hash SHA-512 esistenti continuano a funzionare e vengono convertiti in BCrypt
+    @Test
+    void loginConHashSha512_convertitoInBcrypt() throws Exception {
+        byte[] digest = java.security.MessageDigest.getInstance("SHA-512").digest("AutoFlow2025!".getBytes());
+        userAttivo.setPassword(java.util.HexFormat.of().formatHex(digest));
+        when(userRepository.findByUsername("chiara.verdi@example.com")).thenReturn(Optional.of(userAttivo));
+        LoginRequestDTO request = new LoginRequestDTO();
+        request.setEmail("chiara.verdi@example.com");
+        request.setPassword("AutoFlow2025!");
+
+        assertNotNull(authenticationService.login(request).getToken());
+        assertFalse(PasswordHasher.isLegacy(userAttivo.getPassword()));
+        assertTrue(PasswordHasher.matches("AutoFlow2025!", userAttivo.getPassword()));
     }
 
     @Test
@@ -320,9 +346,10 @@ class AuthenticationServiceImplTest {
         User user = new Cliente();
         user.setId(10L);
         user.setUsername(email);
-        user.setPassword(PasswordHasher.sha512(defaultPassword));
+        user.setPassword(PasswordHasher.hash(defaultPassword));
         user.setRuolo(Ruolo.CLIENTE);
-        user.setAttivo(false);
+        user.setAttivo(true);
+        user.setCambioPasswordObbligatorio(true);
 
         when(userRepository.findByUsername(email)).thenReturn(Optional.of(user));
         when(userRepository.findById(10L)).thenReturn(Optional.of(user));
@@ -343,8 +370,8 @@ class AuthenticationServiceImplTest {
         boolean result = authenticationService.changePasswordAfterReset(dto);
 
         assertTrue(result);
-        assertTrue(user.isAttivo());
-        assertEquals(PasswordHasher.sha512("NuovaPassword123!"), user.getPassword());
+        assertFalse(user.deveCambiarePassword());
+        assertTrue(PasswordHasher.matches("NuovaPassword123!", user.getPassword()));
 
         verify(userRepository, atLeastOnce()).save(user);
     }
@@ -370,7 +397,7 @@ class AuthenticationServiceImplTest {
         User user = new Cliente();
         user.setId(20L);
         user.setUsername(email);
-        user.setPassword(PasswordHasher.sha512(passwordCorrente));
+        user.setPassword(PasswordHasher.hash(passwordCorrente));
         user.setRuolo(Ruolo.CLIENTE);
         user.setAttivo(true);   // ⚠️ già attivo
 
@@ -392,7 +419,7 @@ class AuthenticationServiceImplTest {
 
         assertFalse(result);
         // password NON deve cambiare
-        assertEquals(PasswordHasher.sha512(passwordCorrente), user.getPassword());
+        assertTrue(PasswordHasher.matches(passwordCorrente, user.getPassword()));
 
         // potrebbe esserci una save fatta da login, quindi facciamo solo ensure che
         // non c'è una seconda modifica "corretta": qui ci basta controllare lo stato finale dell'oggetto

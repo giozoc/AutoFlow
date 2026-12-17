@@ -4,6 +4,7 @@ import it.autoflow.configuration.entity.Configurazione;
 import it.autoflow.configuration.repository.ConfigurazioneRepository;
 import it.autoflow.proposal.dto.PropostaDTO;
 import it.autoflow.proposal.entity.Proposta;
+import it.autoflow.proposal.entity.StatoProposta;
 import it.autoflow.proposal.repository.PropostaRepository;
 import it.autoflow.proposal.service.PropostaService;
 import it.autoflow.user.entity.AddettoVendite;
@@ -14,6 +15,7 @@ import it.autoflow.vehicle.entity.StatoVeicolo;
 import it.autoflow.vehicle.entity.Veicolo;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -21,6 +23,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional
 public class PropostaServiceImpl implements PropostaService {
 
     private final PropostaRepository propostaRepository;
@@ -110,12 +113,20 @@ public class PropostaServiceImpl implements PropostaService {
             throw new IllegalStateException("Veicolo non disponibile");
         }
 
+        StatoProposta stato = dto.getStato() != null ? dto.getStato() : StatoProposta.INVIATA;
+        if (stato != StatoProposta.BOZZA && stato != StatoProposta.INVIATA) {
+            throw new IllegalArgumentException("Stato iniziale non valido");
+        }
+
         // se tutti i controlli sono passati, setto cliente+configurazione
         proposta.setCliente(cliente);
         proposta.setConfigurazione(configurazione);
 
         proposta.setPrezzoProposta(dto.getPrezzoProposta());
-        proposta.setStato(dto.getStato());
+        proposta.setStato(stato);
+        if (stato.riservaVeicolo()) {
+            veicolo.setStato(StatoVeicolo.OPZIONATO);
+        }
 
         // se non arriva la data, imposto oggi
         proposta.setDataCreazione(
@@ -134,11 +145,14 @@ public class PropostaServiceImpl implements PropostaService {
         Proposta proposta = propostaRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Proposta non trovata con id: " + id));
 
-        if (dto.getClienteId() != null &&
-                (proposta.getCliente() == null || !proposta.getCliente().getId().equals(dto.getClienteId()))) {
-            Cliente cliente = clienteRepository.findById(dto.getClienteId())
-                    .orElseThrow(() -> new EntityNotFoundException("Cliente non trovato con id: " + dto.getClienteId()));
-            proposta.setCliente(cliente);
+        // Cliente e configurazione identificano la trattativa: per cambiarli si crea una nuova proposta
+        if (diverso(dto.getClienteId(), proposta.getCliente().getId())
+                || diverso(dto.getConfigurazioneId(), proposta.getConfigurazione().getId())) {
+            throw new IllegalArgumentException("Cliente e configurazione della proposta non sono modificabili");
+        }
+        if (proposta.getStato() == StatoProposta.COMPLETATA
+                && diverso(dto.getPrezzoProposta(), proposta.getPrezzoProposta())) {
+            throw new IllegalStateException("Il prezzo di una proposta completata non è modificabile");
         }
 
         if (dto.getAddettoVenditeId() != null &&
@@ -148,16 +162,10 @@ public class PropostaServiceImpl implements PropostaService {
             proposta.setAddettoVendite(addetto);
         }
 
-        if (dto.getConfigurazioneId() != null &&
-                (proposta.getConfigurazione() == null || !proposta.getConfigurazione().getId().equals(dto.getConfigurazioneId()))) {
-            Configurazione configurazione = configurazioneRepository.findById(dto.getConfigurazioneId())
-                    .orElseThrow(() -> new EntityNotFoundException("Configurazione non trovata con id: " + dto.getConfigurazioneId()));
-            proposta.setConfigurazione(configurazione);
-        }
-
         proposta.setPrezzoProposta(dto.getPrezzoProposta());
-        proposta.setStato(dto.getStato());
-        proposta.setDataCreazione(dto.getDataCreazione());
+        if (dto.getStato() != null) {
+            cambiaStato(proposta, dto.getStato());
+        }
         proposta.setDataScadenza(dto.getDataScadenza());
         proposta.setNoteCliente(dto.getNoteCliente());
         proposta.setNoteInterne(dto.getNoteInterne());
@@ -170,7 +178,70 @@ public class PropostaServiceImpl implements PropostaService {
     public void delete(Long id) {
         Proposta proposta = propostaRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Proposta non trovata con id: " + id));
+        if (proposta.getStato().riservaVeicolo()) {
+            liberaVeicolo(proposta);
+        }
         propostaRepository.delete(proposta);
+    }
+
+    @Override
+    public PropostaDTO createDaCliente(PropostaDTO dto) {
+        Configurazione configurazione = configurazioneRepository.findById(dto.getConfigurazioneId())
+                .orElseThrow(() -> new IllegalArgumentException("Configurazione non valida"));
+        dto.setAddettoVenditeId(null);
+        dto.setStato(StatoProposta.INVIATA);
+        dto.setPrezzoProposta(configurazione.getPrezzoTotale());
+        dto.setDataCreazione(null);
+        dto.setNoteInterne(null);
+        return create(dto);
+    }
+
+    @Override
+    public PropostaDTO rispondi(Long id, StatoProposta risposta) {
+        if (risposta != StatoProposta.COMPLETATA && risposta != StatoProposta.RIFIUTATA) {
+            throw new IllegalArgumentException("Il cliente può solo confermare o rifiutare la proposta");
+        }
+        Proposta proposta = propostaRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Proposta non trovata con id: " + id));
+        cambiaStato(proposta, risposta);
+        return toDto(propostaRepository.save(proposta));
+    }
+
+    // -------- stato della proposta e del veicolo --------
+
+    /** Aggiorna insieme proposta e veicolo, nella stessa transazione. */
+    private void cambiaStato(Proposta proposta, StatoProposta nuovo) {
+        StatoProposta attuale = proposta.getStato();
+        if (attuale == nuovo) {
+            return;
+        }
+        if (!attuale.puoPassareA(nuovo)) {
+            throw new IllegalStateException("Transizione non consentita: " + attuale + " -> " + nuovo);
+        }
+
+        Veicolo veicolo = proposta.getConfigurazione().getVeicolo();
+        if (nuovo == StatoProposta.COMPLETATA) {
+            veicolo.setStato(StatoVeicolo.VENDUTO);
+        } else if (nuovo.riservaVeicolo() && !attuale.riservaVeicolo()) {
+            if (veicolo.getStato() != StatoVeicolo.DISPONIBILE) {
+                throw new IllegalStateException("Veicolo non disponibile");
+            }
+            veicolo.setStato(StatoVeicolo.OPZIONATO);
+        } else if (attuale.riservaVeicolo() && !nuovo.riservaVeicolo()) {
+            liberaVeicolo(proposta);
+        }
+        proposta.setStato(nuovo);
+    }
+
+    private void liberaVeicolo(Proposta proposta) {
+        Veicolo veicolo = proposta.getConfigurazione().getVeicolo();
+        if (veicolo.getStato() == StatoVeicolo.OPZIONATO) {
+            veicolo.setStato(StatoVeicolo.DISPONIBILE);
+        }
+    }
+
+    private static boolean diverso(Object ricevuto, Object attuale) {
+        return ricevuto != null && !ricevuto.equals(attuale);
     }
 
     // -------- mapping helper --------

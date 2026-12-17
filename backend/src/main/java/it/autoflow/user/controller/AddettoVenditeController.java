@@ -1,5 +1,7 @@
 package it.autoflow.user.controller;
 
+import it.autoflow.security.UtenteCorrente;
+import org.springframework.security.access.AccessDeniedException;
 import it.autoflow.user.dto.AddettoVenditeDTO;
 import it.autoflow.user.entity.AddettoVendite;
 import it.autoflow.user.entity.Ruolo;
@@ -16,6 +18,7 @@ import java.util.stream.Collectors;
 public class AddettoVenditeController {
 
     private final AddettoVenditeService addettoVenditeService;
+    private final UtenteCorrente utenteCorrente;
 
     @GetMapping
     public List<AddettoVenditeDTO> getAll() {
@@ -38,7 +41,17 @@ public class AddettoVenditeController {
 
     @PutMapping("/{id}")
     public AddettoVenditeDTO update(@PathVariable Long id, @RequestBody AddettoVenditeDTO dto) {
-        AddettoVendite updated = addettoVenditeService.update(id, toEntity(dto));
+        AddettoVendite dati = toEntity(dto);
+        if (!utenteCorrente.isAmministratore()) {
+            // Un addetto può modificare solo il proprio profilo, non ruolo, stato o password
+            if (!utenteCorrente.get().getId().equals(id)) {
+                throw new AccessDeniedException("Accesso non consentito");
+            }
+            dati.setRuolo(utenteCorrente.get().getRuolo());
+            dati.setAttivo(true);
+            dati.setPassword(null);
+        }
+        AddettoVendite updated = addettoVenditeService.update(id, dati);
         return toDto(updated);
     }
 

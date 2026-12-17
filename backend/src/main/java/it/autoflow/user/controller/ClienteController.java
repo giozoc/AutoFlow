@@ -1,5 +1,6 @@
 package it.autoflow.user.controller;
 
+import it.autoflow.security.UtenteCorrente;
 import it.autoflow.configuration.entity.Configurazione;
 import it.autoflow.invoice.entity.Fattura;
 import it.autoflow.proposal.entity.Proposta;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
 public class ClienteController {
 
     private final ClienteService clienteService;
+    private final UtenteCorrente utenteCorrente;
 
     @GetMapping
     public List<ClienteDTO> getAll() {
@@ -28,6 +30,7 @@ public class ClienteController {
 
     @GetMapping("/{id}")
     public ClienteDTO getById(@PathVariable Long id) {
+        utenteCorrente.verificaAccessoCliente(id);
         Cliente cliente = clienteService.getById(id);
         return cliente != null ? toDto(cliente) : null;
     }
@@ -40,6 +43,7 @@ public class ClienteController {
 
     @PutMapping("/{id}")
     public ClienteDTO update(@PathVariable Long id, @RequestBody ClienteDTO dto) {
+        utenteCorrente.verificaAccessoCliente(id);
         Cliente updated = clienteService.update(id, toEntity(dto));
         return toDto(updated);
     }

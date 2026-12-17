@@ -21,6 +21,7 @@ import ConfigurazioneRiepilogoPage from '../pages/configuration/ConfigurazioneRi
 import StatisticsPage from "../pages/statistics/StatisticsPage.tsx";
 import ForgotPasswordPage from "../pages/authentication/ForgotPasswordPage.tsx";
 import FirstPasswordChangePage from "../pages/authentication/FirstPasswordChangePage.tsx";
+import ResetPasswordPage from "../pages/authentication/ResetPasswordPage.tsx";
 import ProfilePage from "../pages/user/ProfilePage.tsx";
 
 const AppRoutes: React.FC = () => {
@@ -34,6 +35,7 @@ const AppRoutes: React.FC = () => {
             <Route path="/login" element={<LoginPage/>}/>
 
             <Route path="/password/forgot" element={<ForgotPasswordPage />} />
+            <Route path="/password/reset" element={<ResetPasswordPage />} />
             <Route path="/password/first-change" element={<FirstPasswordChangePage />} />
             <Route path="/profilo" element={<ProfilePage />} />
 

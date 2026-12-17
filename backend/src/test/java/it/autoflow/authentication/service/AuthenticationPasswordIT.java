@@ -47,36 +47,32 @@ class AuthenticationPasswordIT {
         PasswordResetResultDTO r2 = authenticationService.requestPasswordReset("");
 
         assertFalse(r1.isSuccess());
-        assertNull(r1.getDefaultPassword());
 
         assertFalse(r2.isSuccess());
-        assertNull(r2.getDefaultPassword());
     }
 
     // -------------------------------------------------------
-    // TC3_02 - requestPasswordReset con email inesistente -> success=false
+    // TC3_02 - requestPasswordReset con email inesistente -> stessa risposta
     // -------------------------------------------------------
     @Test
-    void tc3_02_requestPasswordReset_emailNonEsistente_restituisceSuccessFalse() {
+    void tc3_02_requestPasswordReset_emailNonEsistente_stessaRisposta() {
         PasswordResetResultDTO result =
                 authenticationService.requestPasswordReset("unknown@example.com");
 
-        assertFalse(result.isSuccess());
-        assertNull(result.getDefaultPassword());
+        assertTrue(result.isSuccess()); // stessa risposta di un'e-mail registrata
     }
 
     // -------------------------------------------------------
     // TC3_03 - requestPasswordReset per cliente esistente:
     //          - success=true
-    //          - defaultPassword = "Cliente123!"
-    //          - user.password aggiornata e attivo=false
+    //          - password e stato invariati finché non si usa il token
     // -------------------------------------------------------
     @Test
-    void tc3_03_requestPasswordReset_clienteEsistente_impostaDefaultPasswordEDisattiva() {
+    void tc3_03_requestPasswordReset_clienteEsistente_nonModificaAccount() {
         // arrange: creo cliente attivo con una password qualsiasi
         Cliente c = new Cliente();
         c.setUsername("chiara.verdi@example.com");
-        c.setPassword(PasswordHasher.sha512("VecchiaPassword1!"));
+        c.setPassword(PasswordHasher.hash("VecchiaPassword1!"));
         c.setRuolo(Ruolo.CLIENTE);
         c.setAttivo(true);
         c.setNome("Chiara");
@@ -90,18 +86,10 @@ class AuthenticationPasswordIT {
 
         // assert DTO
         assertTrue(result.isSuccess());
-        assertEquals("Cliente123!", result.getDefaultPassword());
 
-        // assert sul DB
-        Optional<Cliente> opt = clienteRepository.findById(c.getId());
-        assertTrue(opt.isPresent());
-        Cliente updated = opt.get();
-
-        assertFalse(updated.isAttivo());
-        assertEquals(
-                PasswordHasher.sha512("Cliente123!"),
-                updated.getPassword()
-        );
+        Cliente updated = clienteRepository.findById(c.getId()).orElseThrow();
+        assertTrue(updated.isAttivo());
+        assertTrue(PasswordHasher.matches("VecchiaPassword1!", updated.getPassword()));
     }
 
     // -------------------------------------------------------
@@ -113,9 +101,10 @@ class AuthenticationPasswordIT {
         // arrange: utente non attivo con password di default
         Cliente c = new Cliente();
         c.setUsername("chiara.verdi@example.com");
-        c.setPassword(PasswordHasher.sha512("Cliente123!"));
+        c.setPassword(PasswordHasher.hash("Cliente123!"));
         c.setRuolo(Ruolo.CLIENTE);
-        c.setAttivo(false);
+        c.setAttivo(true);
+        c.setCambioPasswordObbligatorio(true);
         c.setNome("Chiara");
         c.setCognome("Verdi");
         c.setEmail("chiara.verdi@example.com");
@@ -143,11 +132,8 @@ class AuthenticationPasswordIT {
         assertTrue(result);
 
         Cliente updated = clienteRepository.findById(c.getId()).orElseThrow();
-        assertTrue(updated.isAttivo());
-        assertEquals(
-                PasswordHasher.sha512("NuovaPassword123!"),
-                updated.getPassword()
-        );
+        assertFalse(updated.deveCambiarePassword());
+        assertTrue(PasswordHasher.matches("NuovaPassword123!", updated.getPassword()));
     }
 
     // -------------------------------------------------------
@@ -173,7 +159,7 @@ class AuthenticationPasswordIT {
         // utente già attivo con password corrente
         Cliente c = new Cliente();
         c.setUsername("mario.rossi@example.com");
-        c.setPassword(PasswordHasher.sha512("MarioCorrente123!"));
+        c.setPassword(PasswordHasher.hash("MarioCorrente123!"));
         c.setRuolo(Ruolo.CLIENTE);
         c.setAttivo(true);
         c.setNome("Mario");
@@ -202,10 +188,7 @@ class AuthenticationPasswordIT {
 
         Cliente updated = clienteRepository.findById(c.getId()).orElseThrow();
         // password deve essere invariata
-        assertEquals(
-                PasswordHasher.sha512("MarioCorrente123!"),
-                updated.getPassword()
-        );
+        assertTrue(PasswordHasher.matches("MarioCorrente123!", updated.getPassword()));
         assertTrue(updated.isAttivo());
     }
 }

@@ -184,7 +184,7 @@ const AdminFattureListPage: React.FC = () => {
                                         <tr key={f.id}>
                                             <td>{f.id}</td>
                                             <td>{f.numeroFattura}</td>
-                                            <td>{f.dataFattura}</td>
+                                            <td>{f.dataEmissione}</td>
                                             <td>{f.clienteId}</td>
                                             <td>{f.propostaId}</td>
                                             <td>

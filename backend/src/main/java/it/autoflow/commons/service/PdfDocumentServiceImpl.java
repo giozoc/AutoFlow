@@ -1,5 +1,6 @@
 package it.autoflow.commons.service;
 
+import it.autoflow.invoice.utils.Iva;
 import it.autoflow.commons.entity.DocumentoPDF;
 import it.autoflow.commons.repository.DocumentoPDFRepository;
 import it.autoflow.configuration.entity.Configurazione;
@@ -441,7 +442,19 @@ public class PdfDocumentServiceImpl implements PdfDocumentService {
                         ? fattura.getImportoTotale()
                         : totaleCalcolato;
 
-                currentY -= 30;
+                Iva iva = Iva.scorpora(totale);
+
+                currentY -= 24;
+
+                cs.beginText();
+                cs.setFont(fontText, 10);
+                cs.newLineAtOffset(margin + colDescrWidth, currentY);
+                cs.showText("Imponibile: " + formatEuro(currency, iva.imponibile()));
+                cs.newLineAtOffset(0, -14);
+                cs.showText("IVA " + Iva.ALIQUOTA + "%: " + formatEuro(currency, iva.imposta()));
+                cs.endText();
+
+                currentY -= 34;
 
                 cs.beginText();
                 cs.setFont(fontTitle, 12);
