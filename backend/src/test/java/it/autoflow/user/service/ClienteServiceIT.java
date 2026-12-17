@@ -39,7 +39,7 @@ class ClienteServiceIT {
     void tc2_01_updateClienteValido_aggiornaProfiloInDb() {
         Cliente existing = new Cliente();
         existing.setUsername("chiara.verdi@example.com");
-        existing.setPassword(PasswordHasher.sha512("VecchiaPassword1!"));
+        existing.setPassword(PasswordHasher.hash("VecchiaPassword1!"));
         existing.setRuolo(Ruolo.CLIENTE);
         existing.setAttivo(true);
         existing.setNome("Chiara");
@@ -78,7 +78,7 @@ class ClienteServiceIT {
         // username allineato all'email
         assertEquals("chiara.verdi@example.com", updated.getUsername());
         // password NON deve essere cambiata dall'update
-        assertEquals(PasswordHasher.sha512("VecchiaPassword1!"), updated.getPassword());
+        assertTrue(PasswordHasher.matches("VecchiaPassword1!", updated.getPassword()));
     }
 
     // ------------------------------------------------------------------
@@ -105,7 +105,7 @@ class ClienteServiceIT {
     void tc2_03_deleteClienteEsistente_restituisceTrueERimuoveDaDb() {
         Cliente c = new Cliente();
         c.setUsername("mario.rossi@example.com");
-        c.setPassword(PasswordHasher.sha512("Mario123!"));
+        c.setPassword(PasswordHasher.hash("Mario123!"));
         c.setRuolo(Ruolo.CLIENTE);
         c.setAttivo(true);
         c.setNome("Mario");
@@ -138,7 +138,7 @@ class ClienteServiceIT {
     void tc2_05_findAll_conClienti_restituisceListaNonVuota() {
         Cliente c1 = new Cliente();
         c1.setUsername("c1@example.com");
-        c1.setPassword(PasswordHasher.sha512("Pass1!"));
+        c1.setPassword(PasswordHasher.hash("Pass1!"));
         c1.setRuolo(Ruolo.CLIENTE);
         c1.setAttivo(true);
         c1.setNome("C1");
@@ -150,7 +150,7 @@ class ClienteServiceIT {
 
         Cliente c2 = new Cliente();
         c2.setUsername("c2@example.com");
-        c2.setPassword(PasswordHasher.sha512("Pass2!"));
+        c2.setPassword(PasswordHasher.hash("Pass2!"));
         c2.setRuolo(Ruolo.CLIENTE);
         c2.setAttivo(true);
         c2.setNome("C2");
@@ -183,7 +183,7 @@ class ClienteServiceIT {
     void tc2_07_getById_clienteEsistente_restituisceCliente() {
         Cliente c = new Cliente();
         c.setUsername("c@example.com");
-        c.setPassword(PasswordHasher.sha512("Pass!"));
+        c.setPassword(PasswordHasher.hash("Pass!"));
         c.setRuolo(Ruolo.CLIENTE);
         c.setAttivo(true);
         c.setNome("Carlo");
@@ -229,7 +229,8 @@ class ClienteServiceIT {
         assertEquals("laura.neri@example.com", saved.getUsername());
         assertEquals(Ruolo.CLIENTE, saved.getRuolo());
         assertTrue(saved.isAttivo());
-        assertEquals(PasswordHasher.sha512("Cliente123!"), saved.getPassword());
+        assertNotNull(saved.getPassword());
+        assertFalse(PasswordHasher.matches("Cliente123!", saved.getPassword())); // nessuna password predefinita
     }
 
     // ------------------------------------------------------------------
@@ -239,7 +240,7 @@ class ClienteServiceIT {
     void tc2_10_update_modificaSoloCampiProfiloLasciandoAltriInvariati() {
         Cliente c = new Cliente();
         c.setUsername("pietro.blu@example.com");
-        c.setPassword(PasswordHasher.sha512("Pietro123!"));
+        c.setPassword(PasswordHasher.hash("Pietro123!"));
         c.setRuolo(Ruolo.CLIENTE);
         c.setAttivo(true);
         c.setNome("Pietro");
@@ -271,6 +272,6 @@ class ClienteServiceIT {
         assertEquals("Blu", updated.getCognome());
         // username e password invariati
         assertEquals("pietro.blu@example.com", updated.getUsername());
-        assertEquals(PasswordHasher.sha512("Pietro123!"), updated.getPassword());
+        assertTrue(PasswordHasher.matches("Pietro123!", updated.getPassword()));
     }
 }

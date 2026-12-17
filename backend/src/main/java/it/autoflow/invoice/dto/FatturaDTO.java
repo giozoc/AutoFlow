@@ -28,6 +28,10 @@ public class FatturaDTO {
     @PositiveOrZero(message = "L'importo totale non può essere negativo.")
     private Double importoTotale;
 
+    // Calcolati dal totale (IVA inclusa), in sola lettura
+    private Double imponibile;
+    private Double iva;
+
     private LocalDate dataPagamento;
 
     private Long documentoPdfId;

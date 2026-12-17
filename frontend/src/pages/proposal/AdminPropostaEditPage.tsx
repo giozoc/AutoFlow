@@ -18,15 +18,16 @@ import type { FatturaDTO } from '../../entities/fattura'
 
 import '../../styles/adminpropostaedit.css'
 
-const STATI_POSSIBILI: StatoProposta[] = [
-    'BOZZA',
-    'INVIATA',
-    'ACCETTATA',
-    'RIFIUTATA',
-    'SCADUTA',
-    'ANNULLATA',
-    'COMPLETATA',
-]
+// Stesse transizioni verificate dal backend (StatoProposta.puoPassareA)
+const TRANSIZIONI: Record<StatoProposta, StatoProposta[]> = {
+    BOZZA: ['INVIATA', 'ANNULLATA'],
+    INVIATA: ['ACCETTATA', 'RIFIUTATA', 'SCADUTA', 'ANNULLATA'],
+    ACCETTATA: ['COMPLETATA', 'RIFIUTATA', 'SCADUTA', 'ANNULLATA'],
+    RIFIUTATA: [],
+    SCADUTA: [],
+    ANNULLATA: [],
+    COMPLETATA: [],
+}
 
 const AdminPropostaEditPage: React.FC = () => {
     const { id } = useParams<{ id: string }>()
@@ -36,6 +37,8 @@ const AdminPropostaEditPage: React.FC = () => {
     const isAddettoVendite = auth.ruolo === 'ADDETTO_VENDITE'
 
     const [proposta, setProposta] = useState<PropostaDTO | null>(null)
+    // stato registrato sul server: determina le transizioni disponibili
+    const [statoSalvato, setStatoSalvato] = useState<StatoProposta>('INVIATA')
     const [configurazione, setConfigurazione] =
         useState<ConfigurazioneDTO | null>(null)
     const [veicolo, setVeicolo] = useState<VeicoloDTO | null>(null)
@@ -71,6 +74,7 @@ const AdminPropostaEditPage: React.FC = () => {
                     }
                 }
                 setProposta(propostaCaricata)
+                setStatoSalvato(p.stato)
 
                 // 3) Configurazione collegata
                 const cfg = await getConfigurazioneById(p.configurazioneId)
@@ -113,6 +117,7 @@ const AdminPropostaEditPage: React.FC = () => {
         try {
             const updated = await updateProposta(proposta.id, proposta)
             setProposta(updated)
+            setStatoSalvato(updated.stato)
             setInfo('Proposta aggiornata con successo.')
         } catch (e) {
             console.error(e)
@@ -150,7 +155,7 @@ const AdminPropostaEditPage: React.FC = () => {
         configurazione?.prezzoTotale ?? proposta.prezzoProposta
     const extraOptional = prezzoTotale - prezzoBase
 
-    const puòGenerareFattura = proposta.stato === 'COMPLETATA'
+    const puòGenerareFattura = statoSalvato === 'COMPLETATA'
 
     return (
         <div className="aprop-page">
@@ -271,7 +276,7 @@ const AdminPropostaEditPage: React.FC = () => {
                                     disabled={puòGenerareFattura}
                                     className="aprop-select"
                                 >
-                                    {STATI_POSSIBILI.map((s) => (
+                                    {[statoSalvato, ...TRANSIZIONI[statoSalvato]].map((s) => (
                                         <option key={s} value={s}>
                                             {s}
                                         </option>
@@ -297,11 +302,14 @@ const AdminPropostaEditPage: React.FC = () => {
                                 </label>
                                 <input
                                     type="date"
-                                    value={proposta.dataScadenza ?? ''}
+                                    value={proposta.dataScadenza?.slice(0, 10) ?? ''}
                                     onChange={(e) =>
                                         handleChange(
                                             'dataScadenza',
-                                            e.target.value || null,
+                                            // il backend si aspetta data e ora
+                                            e.target.value
+                                                ? `${e.target.value}T23:59:59`
+                                                : null,
                                         )
                                     }
                                     className="aprop-input"
@@ -377,14 +385,25 @@ const AdminPropostaEditPage: React.FC = () => {
                                         <p className="aprop-invoice-result">
                                             Fattura generata: n.{' '}
                                             <b>{fattura.numeroFattura}</b> del{' '}
-                                            {fattura.dataFattura} –{' '}
+                                            {fattura.dataEmissione} –{' '}
                                             {fattura.importoTotale.toLocaleString(
                                                 'it-IT',
                                                 {
                                                     style: 'currency',
                                                     currency: 'EUR',
                                                 },
+                                            )}{' '}
+                                            (imponibile{' '}
+                                            {fattura.imponibile.toLocaleString(
+                                                'it-IT',
+                                                { style: 'currency', currency: 'EUR' },
                                             )}
+                                            , IVA{' '}
+                                            {fattura.iva.toLocaleString('it-IT', {
+                                                style: 'currency',
+                                                currency: 'EUR',
+                                            })}
+                                            )
                                         </p>
                                     )}
                                 </div>

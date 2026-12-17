@@ -39,7 +39,7 @@ class AuthenticationControllerIT {
     void tc1_11_loginEndpointValido_restuisce200EJsonCorretto() throws Exception {
         Cliente c = new Cliente();
         c.setUsername("chiara.verdi@example.com");
-        c.setPassword(PasswordHasher.sha512("AutoFlow2025!"));
+        c.setPassword(PasswordHasher.hash("AutoFlow2025!"));
         c.setRuolo(Ruolo.CLIENTE);
         c.setAttivo(true);
         c.setNome("Chiara");
@@ -75,7 +75,7 @@ class AuthenticationControllerIT {
         // ma per coerenza è meglio usare davvero il login del backend.
         Cliente c = new Cliente();
         c.setUsername("chiara.verdi@example.com");
-        c.setPassword(PasswordHasher.sha512("AutoFlow2025!"));
+        c.setPassword(PasswordHasher.hash("AutoFlow2025!"));
         c.setRuolo(Ruolo.CLIENTE);
         c.setAttivo(true);
         c.setNome("Chiara");

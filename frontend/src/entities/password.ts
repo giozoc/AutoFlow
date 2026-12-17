@@ -4,10 +4,14 @@ export interface PasswordResetRequestDTO {
 
 export interface PasswordResetResultDTO {
     success: boolean;
-    defaultPassword?: string | null;
 }
 
 export interface PasswordFirstChangeDTO {
+    token: string;
+    nuovaPassword: string;
+}
+
+export interface PasswordResetConfirmDTO {
     token: string;
     nuovaPassword: string;
 }

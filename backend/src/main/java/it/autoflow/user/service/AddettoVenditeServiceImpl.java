@@ -1,5 +1,6 @@
 package it.autoflow.user.service;
 
+import it.autoflow.authentication.service.AuthenticationService;
 import it.autoflow.authentication.utils.PasswordHasher;
 import it.autoflow.commons.service.CrudService;
 import it.autoflow.user.entity.AddettoVendite;
@@ -16,6 +17,7 @@ import java.util.UUID;
 public class AddettoVenditeServiceImpl implements AddettoVenditeService, CrudService<AddettoVendite, Long> {
 
     private final AddettoVenditeRepository addettoVenditeRepository;
+    private final AuthenticationService authenticationService;
 
     @Override
     public AddettoVendite create(AddettoVendite entity) {
@@ -23,16 +25,12 @@ public class AddettoVenditeServiceImpl implements AddettoVenditeService, CrudSer
         // username = email per assicurare lo stesso login degli altri utenti
         entity.setUsername(entity.getEmail());
 
-        // Se non c’è password → generiamo una password temporanea
-        if (entity.getPassword() == null || entity.getPassword().isBlank()) {
-            String tempPassword = UUID.randomUUID().toString().substring(0, 8);
-            entity.setPassword(PasswordHasher.sha512(tempPassword));
-            // TODO: inviare via email la password temporanea
-            System.out.println("Password temporanea addetto vendite: " + tempPassword);
-        } else {
-            // Se l’admin la sta impostando manualmente → hashiamo
-            entity.setPassword(PasswordHasher.sha512(entity.getPassword()));
-        }
+        // Senza password esplicita se ne genera una casuale: l'addetto la imposta con il recupero password.
+        // Se la sceglie l'amministratore, l'addetto deve cambiarla al primo accesso.
+        boolean impostataDaAdmin = entity.getPassword() != null && !entity.getPassword().isBlank();
+        String password = impostataDaAdmin ? entity.getPassword() : UUID.randomUUID().toString();
+        entity.setPassword(PasswordHasher.hash(password));
+        entity.setCambioPasswordObbligatorio(impostataDaAdmin);
 
         // Ruolo obbligatorio: addetto vendite
         if (entity.getRuolo() == null) {
@@ -67,8 +65,8 @@ public class AddettoVenditeServiceImpl implements AddettoVenditeService, CrudSer
 
         // PASSWORD: aggiorna solo se presente
         if (updatedData.getPassword() != null && !updatedData.getPassword().isBlank()) {
-            String hashed = PasswordHasher.sha512(updatedData.getPassword());
-            existing.setPassword(hashed);
+            existing.setPassword(PasswordHasher.hash(updatedData.getPassword()));
+            existing.setCambioPasswordObbligatorio(true);
         }
 
         return addettoVenditeRepository.save(existing);
@@ -90,12 +88,9 @@ public class AddettoVenditeServiceImpl implements AddettoVenditeService, CrudSer
 
     @Override
     public boolean resetPassword(Long addettoId) {
+        // Invia all'addetto il link per scegliere una nuova password
         return addettoVenditeRepository.findById(addettoId).map(addetto -> {
-            String tempPassword = UUID.randomUUID().toString().substring(0, 8);
-            addetto.setPassword(PasswordHasher.sha512(tempPassword));
-            addettoVenditeRepository.save(addetto);
-            // TODO: comunicare la nuova password all'addetto (email, ecc.)
-            System.out.println("Password temporanea addetto vendite: " + tempPassword);
+            authenticationService.requestPasswordReset(addetto.getUsername());
             return true;
         }).orElse(false);
     }

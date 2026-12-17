@@ -38,13 +38,13 @@ class PasswordRecoveryControllerIT {
 
     // --------------------------------------------------------
     // TC3_01 (controller) - /auth/password/reset-request
-    //   con email cliente esistente -> success=true + defaultPassword="Cliente123!"
+    //   con email cliente esistente -> success=true, nessuna password nella risposta
     // --------------------------------------------------------
     @Test
-    void tc3_01_resetRequest_clienteEsistente_restuisceSuccessTrueEDefaultPassword() throws Exception {
+    void tc3_01_resetRequest_clienteEsistente_nonEsponePassword() throws Exception {
         Cliente c = new Cliente();
         c.setUsername("chiara.verdi@example.com");
-        c.setPassword(PasswordHasher.sha512("VecchiaPassword1!"));
+        c.setPassword(PasswordHasher.hash("VecchiaPassword1!"));
         c.setRuolo(Ruolo.CLIENTE);
         c.setAttivo(true);
         c.setNome("Chiara");
@@ -68,20 +68,20 @@ class PasswordRecoveryControllerIT {
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.defaultPassword").value("Cliente123!"));
+                .andExpect(jsonPath("$.defaultPassword").doesNotExist());
 
-        // Verifica che nel DB la password sia cambiata e l'utente sia non attivo
+        // La richiesta da sola non modifica l'account
         Cliente updated = clienteRepository.findById(c.getId()).orElseThrow();
-        assertEquals(PasswordHasher.sha512("Cliente123!"), updated.getPassword());
-        org.junit.jupiter.api.Assertions.assertFalse(updated.isAttivo());
+        org.junit.jupiter.api.Assertions.assertTrue(PasswordHasher.matches("VecchiaPassword1!", updated.getPassword()));
+        org.junit.jupiter.api.Assertions.assertTrue(updated.isAttivo());
     }
 
     // --------------------------------------------------------
     // TC3_02 (controller) - /auth/password/reset-request
-    //   con email inesistente -> success=false + defaultPassword=null
+    //   con email inesistente -> stessa risposta di un'e-mail registrata
     // --------------------------------------------------------
     @Test
-    void tc3_02_resetRequest_emailNonEsistente_restuisceSuccessFalse() throws Exception {
+    void tc3_02_resetRequest_emailNonEsistente_stessaRisposta() throws Exception {
         String json = """
             {
               "email": "sconosciuto@example.com"
@@ -92,8 +92,7 @@ class PasswordRecoveryControllerIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.defaultPassword", is(nullValue())));
+                .andExpect(jsonPath("$.success").value(true));
     }
 
     // --------------------------------------------------------
@@ -102,12 +101,13 @@ class PasswordRecoveryControllerIT {
     // --------------------------------------------------------
     @Test
     void tc3_03_firstChange_flussoCompleto_restuisceTrueEPasswordAggiornata() throws Exception {
-        // Creo utente NON attivo con password di default Cliente123!
+        // Creo utente che deve cambiare la password Cliente123!
         Cliente c = new Cliente();
         c.setUsername("chiara.verdi@example.com");
-        c.setPassword(PasswordHasher.sha512("Cliente123!"));
+        c.setPassword(PasswordHasher.hash("Cliente123!"));
         c.setRuolo(Ruolo.CLIENTE);
-        c.setAttivo(false);
+        c.setAttivo(true);
+        c.setCambioPasswordObbligatorio(true);
         c.setNome("Chiara");
         c.setCognome("Verdi");
         c.setEmail("chiara.verdi@example.com");
@@ -149,7 +149,7 @@ class PasswordRecoveryControllerIT {
 
         // Verifica sul DB
         Cliente updated = clienteRepository.findById(c.getId()).orElseThrow();
-        assertEquals(PasswordHasher.sha512("NuovaPassword123!"), updated.getPassword());
+        org.junit.jupiter.api.Assertions.assertTrue(PasswordHasher.matches("NuovaPassword123!", updated.getPassword()));
         org.junit.jupiter.api.Assertions.assertTrue(updated.isAttivo());
     }
 }

@@ -150,7 +150,7 @@ const ClientFattureListPage: React.FC = () => {
                                         {fatture.map((f) => (
                                             <tr key={f.id}>
                                                 <td>{f.numeroFattura}</td>
-                                                <td>{f.dataFattura}</td>
+                                                <td>{f.dataEmissione}</td>
                                                 <td>{f.propostaId}</td>
                                                 <td>
                                                     {f.importoTotale.toLocaleString(

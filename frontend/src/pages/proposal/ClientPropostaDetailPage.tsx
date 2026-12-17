@@ -7,7 +7,7 @@ import {
     rejectProposta,
 } from '../../services/proposalService'
 import { getConfigurazioneById } from '../../services/configurationService'
-import { cambiaStatoVeicolo, getVeicoloById } from '../../services/vehicleService'
+import { getVeicoloById } from '../../services/vehicleService'
 import { getAllOptional } from '../../services/optionalService'
 
 import type { PropostaDTO } from '../../entities/proposal'
@@ -76,10 +76,9 @@ const ClientPropostaDetailPage: React.FC = () => {
         setError(null)
         setInfo(null)
         try {
-            // ATTENZIONE: lato service acceptProposta porta lo stato a COMPLETATA
+            // Il backend porta insieme la proposta a COMPLETATA e il veicolo a VENDUTO
             const updated = await acceptProposta(proposta.id)
             setProposta(updated)
-            await cambiaStatoVeicolo(configurazione.veicoloId, 'VENDUTO')
             setInfo('Proposta confermata. Lo stato è ora COMPLETATA.')
         } catch (e) {
             console.error(e)

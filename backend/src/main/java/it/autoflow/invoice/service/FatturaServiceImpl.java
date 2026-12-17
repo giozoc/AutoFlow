@@ -14,6 +14,8 @@ import it.autoflow.user.repository.ClienteRepository;
 import jakarta.persistence.EntityNotFoundException;
 import it.autoflow.commons.service.PdfDocumentService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import it.autoflow.invoice.utils.Iva;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -153,12 +155,18 @@ public class FatturaServiceImpl implements FatturaService {
         dto.setClienteId(entity.getCliente() != null ? entity.getCliente().getId() : null);
         dto.setPropostaId(entity.getProposta() != null ? entity.getProposta().getId() : null);
         dto.setImportoTotale(entity.getImportoTotale());
+        if (entity.getImportoTotale() != null) {
+            Iva iva = Iva.scorpora(entity.getImportoTotale());
+            dto.setImponibile(iva.imponibile());
+            dto.setIva(iva.imposta());
+        }
         dto.setDataPagamento(entity.getDataPagamento());
         dto.setDocumentoPdfId(entity.getDocumentoPdf() != null ? entity.getDocumentoPdf().getId() : null);
         return dto;
     }
 
     @Override
+    @Transactional
     public FatturaDTO createFromProposta(Long propostaId) {
 
         // 1. Recupero la proposta (TC5_02)
@@ -171,8 +179,8 @@ public class FatturaServiceImpl implements FatturaService {
         }
 
         // 2. Controllo stato della proposta (TC5_03)
-        // Consideriamo "confermata" una proposta in stato ACCETTATA
-        if (proposta.getStato() != StatoProposta.ACCETTATA) {
+        // "Confermata" significa accettata dall'addetto e poi confermata dal cliente: COMPLETATA
+        if (proposta.getStato() != StatoProposta.COMPLETATA) {
             throw new IllegalStateException("La proposta non è confermata");
         }
 

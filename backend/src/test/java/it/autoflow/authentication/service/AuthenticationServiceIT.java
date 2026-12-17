@@ -104,7 +104,7 @@ class AuthenticationServiceIT {
         // arrange
         Cliente c = new Cliente();
         c.setUsername("chiara.verdi@example.com");
-        c.setPassword(PasswordHasher.sha512("PasswordCorretta1!"));
+        c.setPassword(PasswordHasher.hash("PasswordCorretta1!"));
         c.setRuolo(Ruolo.CLIENTE);
         c.setAttivo(true);
         c.setNome("Chiara");
@@ -131,7 +131,7 @@ class AuthenticationServiceIT {
     void tc1_06_loginAccountNonAttivoPasswordErrata_lanciaIllegalStateException() {
         Cliente c = new Cliente();
         c.setUsername("chiara.verdi@example.com");
-        c.setPassword(PasswordHasher.sha512("PasswordDefault1!"));
+        c.setPassword(PasswordHasher.hash("PasswordDefault1!"));
         c.setRuolo(Ruolo.CLIENTE);
         c.setAttivo(false); // account non attivo
         c.setNome("Chiara");
@@ -151,16 +151,17 @@ class AuthenticationServiceIT {
     }
 
     // -------------------------------------------------------
-    // TC1_07 - Account NON attivo + password corretta
+    // TC1_07 - Primo accesso + password corretta
     //           -> login OK, mustChangePassword = true
     // -------------------------------------------------------
     @Test
-    void tc1_07_loginAccountNonAttivoPasswordCorretta_restuisceMustChangeTrueEToken() {
+    void tc1_07_loginPrimoAccessoPasswordCorretta_restuisceMustChangeTrueEToken() {
         Cliente c = new Cliente();
         c.setUsername("chiara.verdi@example.com");
-        c.setPassword(PasswordHasher.sha512("PasswordDefault1!"));
+        c.setPassword(PasswordHasher.hash("PasswordDefault1!"));
         c.setRuolo(Ruolo.CLIENTE);
-        c.setAttivo(false); // utente in stato "deve cambiare password"
+        c.setAttivo(true);
+        c.setCambioPasswordObbligatorio(true);
         c.setNome("Chiara");
         c.setCognome("Verdi");
         c.setEmail("chiara.verdi@example.com");
@@ -186,7 +187,7 @@ class AuthenticationServiceIT {
     void tc1_08_loginValidoAccountAttivo_restuisceTokenEMustChangeFalse() {
         Cliente c = new Cliente();
         c.setUsername("chiara.verdi@example.com");
-        c.setPassword(PasswordHasher.sha512("AutoFlow2025!"));
+        c.setPassword(PasswordHasher.hash("AutoFlow2025!"));
         c.setRuolo(Ruolo.CLIENTE);
         c.setAttivo(true);
         c.setNome("Chiara");
@@ -225,7 +226,7 @@ class AuthenticationServiceIT {
         // creo un utente valido
         Cliente c = new Cliente();
         c.setUsername("chiara.verdi@example.com");
-        c.setPassword(PasswordHasher.sha512("AutoFlow2025!"));
+        c.setPassword(PasswordHasher.hash("AutoFlow2025!"));
         c.setRuolo(Ruolo.CLIENTE);
         c.setAttivo(true);
         c.setNome("Chiara");

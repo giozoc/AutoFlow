@@ -19,20 +19,10 @@ const ForgotPasswordPage: React.FC = () => {
         setSuccessMsg(null);
 
         try {
-            const res = await forgotPassword({ email });
-
-            if (res.success && res.defaultPassword) {
-                // TC3_01 / TC3_03 – cliente esistente → defaultPassword = "Cliente123!"
-                setSuccessMsg(
-                    `Abbiamo impostato una password di default: ${res.defaultPassword}. ` +
-                    'Usala per accedere e ti verrà chiesto di scegliere una nuova password.',
-                );
-            } else {
-                // TC3_02 – email inesistente / nulla / vuota → success=false
-                setSuccessMsg(
-                    'Se l’email è presente nei nostri sistemi, è stata impostata una password temporanea.',
-                );
-            }
+            await forgotPassword({ email });
+            setSuccessMsg(
+                'Se l’email è registrata, riceverai un link per scegliere una nuova password. Il link è valido 30 minuti.',
+            );
         } catch (err) {
             console.error(err);
             setError('Errore durante la richiesta di recupero password.');
@@ -46,9 +36,8 @@ const ForgotPasswordPage: React.FC = () => {
             <div className="pw-card">
                 <h1 className="pw-title">Recupero password</h1>
                 <p className="pw-subtitle">
-                    Inserisci la tua email. Se sei registrato come{' '}
-                    <strong>CLIENTE</strong> o <strong>ADDETTO_VENDITE</strong>,
-                    imposteremo una password temporanea.
+                    Inserisci la tua email: ti invieremo un link per
+                    impostare una nuova password.
                 </p>
 
                 {error && (
@@ -94,7 +83,7 @@ const ForgotPasswordPage: React.FC = () => {
                         className="pw-btn"
                         data-test="forgot-submit"
                     >
-                        {loading ? 'Invio in corso...' : 'Imposta password di default'}
+                        {loading ? 'Invio in corso...' : 'Invia link di recupero'}
                     </button>
                 </form>
 

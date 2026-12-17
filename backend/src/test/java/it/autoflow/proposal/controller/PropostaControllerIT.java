@@ -35,6 +35,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class PropostaControllerIT {
 
+    @org.junit.jupiter.api.BeforeEach
+    void autentica() {
+        it.autoflow.security.AutenticazioneDiTest.comeAddetto();
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void esci() {
+        it.autoflow.security.AutenticazioneDiTest.esci();
+    }
+
     @Autowired
     private MockMvc mockMvc;
 

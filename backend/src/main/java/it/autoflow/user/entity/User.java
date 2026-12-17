@@ -26,4 +26,14 @@ public abstract class User {
 
     @Column(nullable = false)
     private boolean attivo = true;
+
+    /**
+     * true se al prossimo accesso va scelta una nuova password. È distinto da "attivo", così un
+     * account disattivato non può riattivarsi da solo. Nullable per i record già esistenti.
+     */
+    private Boolean cambioPasswordObbligatorio = false;
+
+    public boolean deveCambiarePassword() {
+        return Boolean.TRUE.equals(cambioPasswordObbligatorio);
+    }
 }

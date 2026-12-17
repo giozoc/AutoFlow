@@ -4,7 +4,6 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { getConfigurazioneById } from '../../services/configurationService'
 import {
     getVeicoloById,
-    cambiaStatoVeicolo,
 } from '../../services/vehicleService'
 import { createProposta, getTutteLeProposte } from '../../services/proposalService'
 import { getAuthState } from '../../services/authService'
@@ -132,9 +131,7 @@ const ConfigurazioneRiepilogoPage: React.FC = () => {
                     ruolo === 'CLIENTE' ? noteCliente || null : null,
             })
 
-            // veicolo va in stato OPZIONATO
-            await cambiaStatoVeicolo(veicolo.id, 'OPZIONATO')
-
+            // il veicolo viene opzionato dal backend insieme alla proposta
             setInfo('Proposta creata e veicolo opzionato.')
 
             // redirect diverso in base al ruolo

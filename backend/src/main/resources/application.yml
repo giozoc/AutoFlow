@@ -16,3 +16,10 @@ spring:
 
 server:
   port: 8080
+
+autoflow:
+  frontend-url: http://localhost:5173
+  # Primo amministratore, creato solo se non ne esiste nessuno
+  admin:
+    email: ${AUTOFLOW_ADMIN_EMAIL:}
+    password: ${AUTOFLOW_ADMIN_PASSWORD:}

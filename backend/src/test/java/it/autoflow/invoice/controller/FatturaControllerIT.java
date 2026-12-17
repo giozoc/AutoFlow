@@ -45,6 +45,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class FatturaControllerIT {
 
+    @org.junit.jupiter.api.BeforeEach
+    void autentica() {
+        it.autoflow.security.AutenticazioneDiTest.comeAddetto();
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void esci() {
+        it.autoflow.security.AutenticazioneDiTest.esci();
+    }
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -117,7 +127,7 @@ class FatturaControllerIT {
         p.setCliente(cliente);
         p.setConfigurazione(conf);
         p.setPrezzoProposta(25_000.0);
-        p.setStato(StatoProposta.ACCETTATA);
+        p.setStato(StatoProposta.COMPLETATA);
         p.setDataCreazione(LocalDateTime.now());
         p = propostaRepository.save(p);
 
