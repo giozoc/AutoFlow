@@ -144,6 +144,16 @@ class SicurezzaEFlussoVenditaIT {
                 .andExpect(status().isForbidden());
         come(bruno, get("/api/proposte")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
         come(anna, get("/api/proposte")).andExpect(jsonPath("$.length()").value(1));
+
+        // Le note interne sono visibili al personale, non al cliente
+        propostaRepository.findById(id).orElseThrow().setNoteInterne("Riservata");
+        come(addetto, get("/api/proposte/{id}", id)).andExpect(jsonPath("$.noteInterne").value("Riservata"));
+        come(anna, get("/api/proposte/{id}", id)).andExpect(jsonPath("$.noteInterne").isEmpty());
+        come(anna, get("/api/proposte")).andExpect(jsonPath("$[0].noteInterne").isEmpty());
+        come(anna, get("/api/proposte/cliente/{id}", anna.getId())).andExpect(jsonPath("$[0].noteInterne").isEmpty());
+        come(anna, json(put("/api/proposte/{id}", id), proposta("RIFIUTATA", 1.0)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.noteInterne").isEmpty());
+        assertEquals("Riservata", propostaRepository.findById(id).orElseThrow().getNoteInterne());
     }
 
     @Test

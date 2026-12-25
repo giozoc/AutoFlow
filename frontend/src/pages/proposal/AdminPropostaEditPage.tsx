@@ -290,7 +290,7 @@ const AdminPropostaEditPage: React.FC = () => {
                                 </label>
                                 <input
                                     type="text"
-                                    value={proposta.dataCreazione}
+                                    value={new Date(proposta.dataCreazione).toLocaleString('it-IT')}
                                     disabled
                                     className="aprop-input"
                                 />

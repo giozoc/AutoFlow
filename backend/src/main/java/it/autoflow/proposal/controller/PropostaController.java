@@ -24,7 +24,7 @@ public class PropostaController {
     @GetMapping
     public List<PropostaDTO> getAll() {
         if (utenteCorrente.isCliente()) {
-            return propostaService.findByClienteId(utenteCorrente.get().getId());
+            return perUtente(propostaService.findByClienteId(utenteCorrente.get().getId()));
         }
         return propostaService.findAll();
     }
@@ -33,13 +33,13 @@ public class PropostaController {
     public PropostaDTO getById(@PathVariable Long id) {
         PropostaDTO dto = propostaService.findById(id);
         utenteCorrente.verificaAccessoCliente(dto.getClienteId());
-        return dto;
+        return perUtente(dto);
     }
 
     @GetMapping("/cliente/{clienteId}")
     public List<PropostaDTO> getByCliente(@PathVariable Long clienteId) {
         utenteCorrente.verificaAccessoCliente(clienteId);
-        return propostaService.findByClienteId(clienteId);
+        return perUtente(propostaService.findByClienteId(clienteId));
     }
 
     @GetMapping("/addetto/{addettoId}")
@@ -62,9 +62,22 @@ public class PropostaController {
         if (utenteCorrente.isCliente()) {
             // Il cliente può solo confermare o rifiutare: gli altri campi ricevuti vengono ignorati
             utenteCorrente.verificaAccessoCliente(propostaService.findById(id).getClienteId());
-            return propostaService.rispondi(id, dto.getStato());
+            return perUtente(propostaService.rispondi(id, dto.getStato()));
         }
         return propostaService.update(id, dto);
+    }
+
+    /** Le note interne sono riservate al personale: non vengono inviate al cliente. */
+    private PropostaDTO perUtente(PropostaDTO dto) {
+        if (utenteCorrente.isCliente()) {
+            dto.setNoteInterne(null);
+        }
+        return dto;
+    }
+
+    private List<PropostaDTO> perUtente(List<PropostaDTO> proposte) {
+        proposte.forEach(this::perUtente);
+        return proposte;
     }
 
     @DeleteMapping("/{id}")

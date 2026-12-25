@@ -197,7 +197,7 @@ const ClientPropostaDetailPage: React.FC = () => {
                                     Data creazione
                                 </span>
                                 <span className="prop-value">
-                                    {proposta.dataCreazione}
+                                    {new Date(proposta.dataCreazione).toLocaleString('it-IT')}
                                 </span>
                             </div>
                             <div className="prop-grid-item">
@@ -205,7 +205,9 @@ const ClientPropostaDetailPage: React.FC = () => {
                                     Data scadenza
                                 </span>
                                 <span className="prop-value">
-                                    {proposta.dataScadenza ?? 'Non impostata'}
+                                    {proposta.dataScadenza
+                                        ? new Date(proposta.dataScadenza).toLocaleDateString('it-IT')
+                                        : 'Non impostata'}
                                 </span>
                             </div>
                             <div className="prop-grid-item prop-grid-item--full">
@@ -214,14 +216,6 @@ const ClientPropostaDetailPage: React.FC = () => {
                                 </span>
                                 <span className="prop-value">
                                     {proposta.noteCliente ?? '-'}
-                                </span>
-                            </div>
-                            <div className="prop-grid-item prop-grid-item--full">
-                                <span className="prop-label">
-                                    Note interne
-                                </span>
-                                <span className="prop-value">
-                                    {proposta.noteInterne ?? '-'}
                                 </span>
                             </div>
                         </div>
