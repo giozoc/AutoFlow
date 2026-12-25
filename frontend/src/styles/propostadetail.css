@@ -43,7 +43,7 @@ body {
 
 .prop-subtitle {
     font-size: 0.95rem;
-    color: #6b7280;
+    color: #4b5563;
     max-width: 580px;
 }
 
@@ -128,7 +128,7 @@ body {
 /* LABEL / VALUE */
 .prop-label {
     font-size: 0.85rem;
-    color: #6b7280;
+    color: #4b5563;
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
@@ -164,7 +164,7 @@ body {
 }
 
 .prop-label-inline {
-    color: #6b7280;
+    color: #4b5563;
 }
 
 .prop-value-inline {

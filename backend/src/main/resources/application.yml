@@ -13,12 +13,22 @@ spring:
       hibernate:
         format_sql: true
 
+  # Usato solo dal profilo prod. I valori predefiniti sono quelli di Mailpit, un server di posta locale
+  mail:
+    host: ${AUTOFLOW_SMTP_HOST:localhost}
+    port: ${AUTOFLOW_SMTP_PORT:1025}
+    username: ${AUTOFLOW_SMTP_USER:}
+    password: ${AUTOFLOW_SMTP_PASSWORD:}
+    properties:
+      mail.smtp.starttls.enable: true   # cifra la connessione se il server lo permette
+
 
 server:
   port: 8080
 
 autoflow:
-  frontend-url: http://localhost:5173
+  frontend-url: ${AUTOFLOW_FRONTEND_URL:http://localhost:5173}
+  mail-mittente: ${AUTOFLOW_MAIL_MITTENTE:noreply@autoflow.example}
   # Primo amministratore, creato solo se non ne esiste nessuno
   admin:
     email: ${AUTOFLOW_ADMIN_EMAIL:}

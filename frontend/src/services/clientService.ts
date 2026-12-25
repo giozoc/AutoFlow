@@ -1,9 +1,10 @@
 // src/services/clientService.ts
 import axios from 'axios'
+import { API_URL } from './apiConfig'
 import type { ClienteDTO } from '../entities/client'
 import { authHeaders } from './authService'
 
-const API_BASE_URL = 'http://localhost:8080'
+const API_BASE_URL = API_URL
 
 export async function getClienteById(id: number): Promise<ClienteDTO> {
     const res = await axios.get<ClienteDTO>(`${API_BASE_URL}/clienti/${id}`, {

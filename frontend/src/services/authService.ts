@@ -1,9 +1,10 @@
 // src/services/authService.ts
 
 import axios from 'axios';
+import { API_URL } from './apiConfig';
 import type { LoginRequestDTO, LoginResponseDTO, Ruolo, RegisterClienteDTO } from '../entities/auth';
 
-const API_BASE_URL = 'http://localhost:8080';
+const API_BASE_URL = API_URL;
 const STORAGE_KEY = 'autoflow_auth';
 
 export interface AuthState {

@@ -1,10 +1,11 @@
 // src/services/fatturaService.ts
 
 import axios from 'axios'
+import { API_URL } from './apiConfig'
 import { authHeaders, getAuthState } from './authService'
 import type { FatturaDTO } from '../entities/fattura'
 
-const API_BASE_URL = 'http://localhost:8080/api/fatture'
+const API_BASE_URL = `${API_URL}/api/fatture`
 
 // già usato in AdminPropostaEditPage
 export async function generaFatturaDaProposta(

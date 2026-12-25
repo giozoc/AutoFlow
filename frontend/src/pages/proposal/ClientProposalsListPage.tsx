@@ -44,7 +44,7 @@ const ClientProposalsListPage: React.FC = () => {
                             <div className="mieproposte-user-info">
                                 <button
                                     className="mieproposte-header-link-as-button"
-                                    onClick={() => navigate('/')}
+                                    onClick={() => navigate('/profilo')}
                                 >
                                     Profilo
                                 </button>

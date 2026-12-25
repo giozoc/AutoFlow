@@ -1,9 +1,10 @@
 // src/services/vehicleService.ts
 import axios from 'axios'
+import { API_URL } from './apiConfig'
 import type { VeicoloDTO, StatoVeicolo } from '../entities/vehicle'
 import { authHeaders } from './authService'
 
-const API_BASE_URL = 'http://localhost:8080'
+const API_BASE_URL = API_URL
 
 export async function getVeicoliShowroom(): Promise<VeicoloDTO[]> {
     // endpoint backend: GET /veicoli/showroom

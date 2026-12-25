@@ -242,7 +242,7 @@ body {
 
 .showroom-results-subtitle {
     font-size: 0.9rem;
-    color: #6b7280;
+    color: #4b5563;
 }
 
 /* GRID CARDS */
@@ -290,7 +290,7 @@ body {
 /* MESSAGGI */
 .showroom-message {
     font-size: 0.95rem;
-    color: #6b7280;
+    color: #4b5563;
 }
 
 .showroom-message--error {

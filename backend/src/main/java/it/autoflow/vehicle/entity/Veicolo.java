@@ -1,11 +1,14 @@
 package it.autoflow.vehicle.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.math.BigDecimal;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter @Setter
 @Entity
@@ -56,10 +59,27 @@ public class Veicolo {
     private LocalDateTime dataInserimento;
     private LocalDateTime dataUltimoAggiornamento;
 
+    /** Cronologia degli stati: permette di sapere, per ogni giorno, se il veicolo era disponibile. */
+    @JsonIgnore
+    @ElementCollection
+    @CollectionTable(name = "storico_stati_veicolo", joinColumns = @JoinColumn(name = "veicolo_id"))
+    private List<TransizioneStato> storico = new ArrayList<>();
+
+    /** Ogni cambio di stato lascia una riga nello storico. */
+    public void setStato(StatoVeicolo nuovo) {
+        if (nuovo != null && nuovo != stato) {
+            storico.add(new TransizioneStato(nuovo, LocalDateTime.now()));
+        }
+        stato = nuovo;
+    }
+
     /** La data di inserimento serve a ricostruire lo stock storico. */
     @PrePersist
     void allaCreazione() {
         LocalDateTime ora = LocalDateTime.now();
+        if (storico.isEmpty()) {
+            storico.add(new TransizioneStato(stato, ora));
+        }
         if (dataInserimento == null) {
             dataInserimento = ora;
         }

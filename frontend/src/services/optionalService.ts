@@ -1,9 +1,10 @@
 // src/services/optionalService.ts
 import axios from 'axios'
+import { API_URL } from './apiConfig'
 import type { OptionalAccessorioDTO } from '../entities/optional'
 import { authHeaders } from './authService'
 
-const API_BASE_URL = 'http://localhost:8080'
+const API_BASE_URL = API_URL
 
 export async function getAllOptional(): Promise<OptionalAccessorioDTO[]> {
     const res = await axios.get<OptionalAccessorioDTO[]>(

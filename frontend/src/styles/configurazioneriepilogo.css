@@ -43,7 +43,7 @@ body {
 
 .cfg-riep-subtitle {
     font-size: 0.95rem;
-    color: #6b7280;
+    color: #4b5563;
     max-width: 560px;
 }
 
@@ -120,7 +120,7 @@ body {
 }
 
 .cfg-riep-vehicle-details span {
-    color: #6b7280;
+    color: #4b5563;
 }
 
 /* CONFIG-DETAILS GRID */
@@ -140,7 +140,7 @@ body {
 
 .cfg-riep-config-label {
     font-size: 0.85rem;
-    color: #6b7280;
+    color: #4b5563;
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }

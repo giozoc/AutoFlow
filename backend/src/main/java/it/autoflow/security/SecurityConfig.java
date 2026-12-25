@@ -43,7 +43,7 @@ public class SecurityConfig {
                         // --- Operazioni del cliente sui propri dati (proprietà verificata nei controller) ---
                         .requestMatchers(HttpMethod.GET, "/clienti/*", "/veicoli", "/veicoli/*", "/api/optional/**",
                                 "/api/configurazioni/**", "/api/proposte", "/api/proposte/*",
-                                "/api/proposte/cliente/*", "/api/fatture/*", "/api/fatture/*/pdf",
+                                "/api/proposte/cliente/*", "/api/proposte/*/pdf", "/api/fatture/*", "/api/fatture/*/pdf",
                                 "/api/fatture/cliente/*").hasAnyRole(CLIENTE, ADDETTO, ADMIN)
                         .requestMatchers(HttpMethod.POST, "/api/configurazioni", "/api/proposte")
                                 .hasAnyRole(CLIENTE, ADDETTO, ADMIN)
@@ -51,6 +51,9 @@ public class SecurityConfig {
                                 .hasAnyRole(CLIENTE, ADDETTO, ADMIN)
                         .requestMatchers(HttpMethod.DELETE, "/api/configurazioni/*")
                                 .hasAnyRole(CLIENTE, ADDETTO, ADMIN)
+
+                        // --- Suggerimenti di riassortimento: riservati all'amministratore ---
+                        .requestMatchers("/api/riassortimento").hasRole(ADMIN)
 
                         // --- Tutto il resto: personale della concessionaria ---
                         .anyRequest().hasAnyRole(ADDETTO, ADMIN)

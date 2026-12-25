@@ -28,8 +28,8 @@ const FirstPasswordChangePage: React.FC = () => {
         setError(null);
         setSuccess(null);
 
-        if (newPassword.length < 8) {
-            setError('La password deve contenere almeno 8 caratteri.');
+        if (newPassword.length < 15) {
+            setError('La password deve contenere almeno 15 caratteri.');
             return;
         }
         if (newPassword !== confirmPassword) {
@@ -66,7 +66,7 @@ const FirstPasswordChangePage: React.FC = () => {
 
     return (
         <div className="pw-page">
-            <div className="pw-card">
+            <main className="pw-card">
                 <h1 className="pw-title">Imposta una nuova password</h1>
                 <p className="pw-subtitle">
                     Per continuare a utilizzare AutoFlow devi scegliere una
@@ -146,7 +146,7 @@ const FirstPasswordChangePage: React.FC = () => {
                         {loading ? 'Salvataggio...' : 'Cambia password'}
                     </button>
                 </form>
-            </div>
+            </main>
         </div>
     );
 };

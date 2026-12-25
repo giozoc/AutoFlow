@@ -142,7 +142,7 @@ const OptionalListPage: React.FC = () => {
                     <div className="adminopt-header-right">
                         <nav className="adminopt-nav">
                             <Link
-                                to="/"
+                                to="/profilo"
                                 className="showroom-header-link"
                             >
                                 Profilo

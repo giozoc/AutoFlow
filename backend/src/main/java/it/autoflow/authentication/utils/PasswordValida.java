@@ -17,7 +17,7 @@ import java.nio.charset.StandardCharsets;
 @Constraint(validatedBy = PasswordValida.Controllo.class)
 public @interface PasswordValida {
 
-    String message() default "La password deve avere almeno 8 caratteri e occupare al massimo 72 byte.";
+    String message() default "La password deve avere almeno 15 caratteri e occupare al massimo 72 byte.";
 
     Class<?>[] groups() default {};
 
@@ -27,7 +27,7 @@ public @interface PasswordValida {
 
         /** BCrypt considera al massimo 72 byte. */
         public static boolean accettabile(String password) {
-            return password != null && password.length() >= 8
+            return password != null && password.length() >= 15
                     && password.getBytes(StandardCharsets.UTF_8).length <= 72;
         }
 

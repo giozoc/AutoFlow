@@ -58,7 +58,7 @@ const StatisticsPage: React.FC = () => {
 
                     <div className="adminstat-header-right">
                         <nav className="adminstat-nav">
-                            <Link to="/" className="showroom-header-link">
+                            <Link to="/profilo" className="showroom-header-link">
                                 Profilo
                             </Link>
 

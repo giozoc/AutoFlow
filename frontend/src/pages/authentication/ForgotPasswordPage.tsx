@@ -33,7 +33,7 @@ const ForgotPasswordPage: React.FC = () => {
 
     return (
         <div className="pw-page">
-            <div className="pw-card">
+            <main className="pw-card">
                 <h1 className="pw-title">Recupero password</h1>
                 <p className="pw-subtitle">
                     Inserisci la tua email: ti invieremo un link per
@@ -93,7 +93,7 @@ const ForgotPasswordPage: React.FC = () => {
                         Torna al login
                     </Link>
                 </p>
-            </div>
+            </main>
         </div>
     );
 };

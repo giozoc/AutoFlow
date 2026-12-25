@@ -4,18 +4,23 @@ import java.math.BigDecimal;
 import it.autoflow.authentication.dto.LoginRequestDTO;
 import it.autoflow.authentication.service.AuthenticationService;
 import it.autoflow.authentication.utils.PasswordHasher;
+import it.autoflow.commons.registro.Operazione;
+import it.autoflow.commons.registro.OperazioneRepository;
 import it.autoflow.configuration.entity.Configurazione;
 import it.autoflow.configuration.repository.ConfigurazioneRepository;
 import it.autoflow.proposal.entity.StatoProposta;
 import it.autoflow.proposal.repository.PropostaRepository;
+import it.autoflow.proposal.service.PropostaService;
 import it.autoflow.user.entity.AddettoVendite;
 import it.autoflow.user.entity.Cliente;
 import it.autoflow.user.entity.Ruolo;
 import it.autoflow.user.entity.User;
 import it.autoflow.user.repository.UserRepository;
 import it.autoflow.vehicle.entity.StatoVeicolo;
+import it.autoflow.vehicle.entity.TransizioneStato;
 import it.autoflow.vehicle.entity.Veicolo;
 import it.autoflow.vehicle.repository.VeicoloRepository;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +34,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -49,6 +55,10 @@ class SicurezzaEFlussoVenditaIT {
     @Autowired private ConfigurazioneRepository configurazioneRepository;
     @Autowired private PropostaRepository propostaRepository;
     @Autowired private AuthenticationService authenticationService;
+
+    @Autowired private PropostaService propostaService;
+    @Autowired private OperazioneRepository operazioneRepository;
+    @Autowired private EntityManager em;
 
     private Cliente anna;
     private Cliente bruno;
@@ -236,7 +246,7 @@ class SicurezzaEFlussoVenditaIT {
                  "indirizzo":"Via Esempio 1","codiceFiscale":"NRECRL90A41H703X","dataNascita":"1990-01-01"}
                 """;
         String token = "{\"token\":\"inventato\",\"nuovaPassword\":\"%s\"}";
-        for (String password : new String[]{"Abc123!", "a".repeat(73)}) {
+        for (String password : new String[]{"Abcdefg123456!", "a".repeat(73)}) {
             mvc.perform(json(post("/auth/register/cliente"), clienteJson.formatted(password)))
                     .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").isNotEmpty());
             mvc.perform(json(post("/auth/password/reset-confirm"), token.formatted(password)))
@@ -248,7 +258,7 @@ class SicurezzaEFlussoVenditaIT {
                     .andExpect(status().isBadRequest());
         }
         assertTrue(userRepository.findByUsername("carla@example.com").isEmpty());
-        mvc.perform(json(post("/auth/register/cliente"), clienteJson.formatted("Abc1234!")))
+        mvc.perform(json(post("/auth/register/cliente"), clienteJson.formatted("Abcdefg1234567!")))
                 .andExpect(status().is2xxSuccessful());
         assertTrue(userRepository.findByUsername("carla@example.com").isPresent());
     }
@@ -294,6 +304,67 @@ class SicurezzaEFlussoVenditaIT {
         }
         come(anna, json(put("/clienti/{id}", anna.getId()), "{\"nome\":\"C\"}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("Nome troppo corto"));
+    }
+
+    @Test
+    void storicoDegliStati_registraOgniTransizione() throws Exception {
+        Long id = creaPropostaDiAnna();
+        come(anna, json(put("/api/proposte/{id}", id), proposta("RIFIUTATA", 1.0))).andExpect(status().isOk());
+        em.flush();
+        em.clear();
+
+        List<StatoVeicolo> stati = veicoloRepository.findById(veicolo.getId()).orElseThrow().getStorico().stream()
+                .sorted(java.util.Comparator.comparing(TransizioneStato::getData))
+                .map(TransizioneStato::getStato).toList();
+        assertEquals(List.of(StatoVeicolo.DISPONIBILE, StatoVeicolo.OPZIONATO, StatoVeicolo.DISPONIBILE), stati);
+        mvc.perform(json(post("/showroom/search"), "{}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").exists()).andExpect(jsonPath("$[0].storico").doesNotExist());
+    }
+
+    @Test
+    void registroOperazioni_salvaChiHaFattoCheCosa() throws Exception {
+        Long id = creaPropostaDiAnna();
+        come(anna, get("/api/proposte/{id}", id)).andExpect(status().isOk());
+        mvc.perform(json(post("/showroom/search"), "{}")).andExpect(status().isOk());
+        assertThrows(jakarta.servlet.ServletException.class,
+                () -> come(anna, json(put("/api/proposte/{id}", id), proposta("COMPLETATA", 1.0))));
+        mvc.perform(json(post("/auth/password/reset-request"), "{\"email\":\"anna@example.com\"}"));
+
+        List<Operazione> diAnna = operazioneRepository.findByUtenteOrderById("anna@example.com");
+        assertEquals(2, diAnna.size()); // letture e ricerche non sono registrate
+        assertEquals("POST /api/proposte 201", descrizione(diAnna.get(0)));
+        assertEquals("PUT /api/proposte/" + id + " 500", descrizione(diAnna.get(1)));
+        assertEquals(1, operazioneRepository.findByUtenteOrderById("anonimo").size());
+    }
+
+    private static String descrizione(Operazione o) {
+        return o.getMetodo() + " " + o.getPercorso() + " " + o.getEsito();
+    }
+
+    @Test
+    void preventivoPdf_scaricabileSoloDalProprioCliente() throws Exception {
+        Long id = creaPropostaDiAnna();
+        byte[] pdf = come(anna, get("/api/proposte/{id}/pdf", id)).andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andReturn().getResponse().getContentAsByteArray();
+        assertEquals("%PDF", new String(pdf, 0, 4));
+        come(addetto, get("/api/proposte/{id}/pdf", id)).andExpect(status().isOk());
+        come(bruno, get("/api/proposte/{id}/pdf", id)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void propostaScaduta_chiusaAutomaticamente() throws Exception {
+        Long id = creaPropostaDiAnna();
+        LocalDateTime scadenza = propostaRepository.findById(id).orElseThrow().getDataScadenza();
+        assertTrue(scadenza.isAfter(LocalDateTime.now().plusDays(29)));
+
+        propostaService.chiudiProposteScadute();
+        assertEquals(StatoProposta.INVIATA, propostaRepository.findById(id).orElseThrow().getStato());
+
+        propostaRepository.findById(id).orElseThrow().setDataScadenza(LocalDateTime.now().minusDays(1));
+        propostaService.chiudiProposteScadute();
+        assertEquals(StatoProposta.SCADUTA, propostaRepository.findById(id).orElseThrow().getStato());
+        assertEquals(StatoVeicolo.DISPONIBILE, veicolo.getStato());
     }
 
     /** H2 non produce questo errore: è la forma con cui MariaDB segnala il conflitto sul veicolo. */

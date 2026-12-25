@@ -1,6 +1,7 @@
 // src/services/proposalService.ts
 
 import axios from 'axios';
+import { API_URL } from './apiConfig';
 import { authHeaders, getAuthState } from './authService';
 import type {
     CreatePropostaDTO,
@@ -8,7 +9,7 @@ import type {
     StatoProposta,
 } from '../entities/proposal';
 
-const API_BASE_URL = 'http://localhost:8080/api/proposte';
+const API_BASE_URL = `${API_URL}/api/proposte`;
 
 // ---------- LETTURA ----------
 
@@ -112,4 +113,20 @@ export async function acceptProposta(id: number): Promise<PropostaDTO> {
 
 export async function rejectProposta(id: number): Promise<PropostaDTO> {
     return changeStatoProposta(id, 'RIFIUTATA');
+}
+
+// preventivo in PDF
+export async function downloadPreventivoPdf(id: number): Promise<void> {
+    const res = await axios.get(`${API_BASE_URL}/${id}/pdf`, {
+        headers: authHeaders(),
+        responseType: 'blob',
+    });
+    const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `preventivo-${id}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
 }

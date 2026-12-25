@@ -26,4 +26,7 @@ public interface PropostaService {
     PropostaDTO update(Long id, PropostaDTO dto);
 
     void delete(Long id);
+
+    /** Porta a SCADUTA le proposte aperte oltre la data di scadenza e libera i veicoli. */
+    void chiudiProposteScadute();
 }

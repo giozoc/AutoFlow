@@ -1,5 +1,6 @@
 // src/services/passwordService.ts
 import axios from 'axios';
+import { API_URL } from './apiConfig';
 import type {
     PasswordResetRequestDTO,
     PasswordResetResultDTO,
@@ -8,7 +9,7 @@ import type {
 } from '../entities/password';
 import { getAuthState } from './authService';
 
-const API_BASE_URL = 'http://localhost:8080';
+const API_BASE_URL = API_URL;
 
 export async function forgotPassword(
     payload: PasswordResetRequestDTO,

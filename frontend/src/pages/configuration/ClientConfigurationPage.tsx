@@ -205,7 +205,7 @@ const ClientConfigurationPage: React.FC = () => {
                     <nav className="mieconf-header-right">
                         {isClienteLoggato ? (
                             <div className="mieconf-user-info">
-                                <Link to="/" className="mieconf-header-link">
+                                <Link to="/profilo" className="mieconf-header-link">
                                     Profilo
                                 </Link>
                                 <Link
@@ -307,9 +307,14 @@ const ClientConfigurationPage: React.FC = () => {
                                         {availableVeicoli.map((v) => (
                                             <option key={v.id} value={v.id}>
                                                 {v.marca} {v.modello} ({v.anno})
+                                                {v.coloreEsterno ? `, ${v.coloreEsterno}` : ''}
                                             </option>
                                         ))}
                                     </select>
+                                    <small>
+                                        Il colore si sceglie selezionando il
+                                        veicolo.
+                                    </small>
                                 </div>
 
                                 {/* Note */}
@@ -377,10 +382,11 @@ const ClientConfigurationPage: React.FC = () => {
 
                                 {/* Prezzi */}
                                 <div className="mieconf-form-group">
-                                    <label className="mieconf-form-label">
+                                    <label htmlFor="prezzo-base" className="mieconf-form-label">
                                         Prezzo base
                                     </label>
                                     <input
+                                        id="prezzo-base"
                                         type="text"
                                         value={`${(form.prezzoBase ?? 0).toLocaleString('it-IT', { useGrouping: true })} €`}
                                         readOnly
@@ -389,10 +395,11 @@ const ClientConfigurationPage: React.FC = () => {
                                 </div>
 
                                 <div className="mieconf-form-group">
-                                    <label className="mieconf-form-label">
+                                    <label htmlFor="prezzo-totale" className="mieconf-form-label">
                                         Prezzo totale
                                     </label>
                                     <input
+                                        id="prezzo-totale"
                                         type="text"
                                         value={`${(form.prezzoTotale ?? 0).toLocaleString('it-IT', { useGrouping: true })} €`}
                                         readOnly

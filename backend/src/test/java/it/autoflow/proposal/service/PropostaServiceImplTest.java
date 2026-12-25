@@ -1,6 +1,7 @@
 package it.autoflow.proposal.service;
 
 import java.math.BigDecimal;
+import it.autoflow.authentication.service.NotificaService;
 import it.autoflow.configuration.entity.Configurazione;
 import it.autoflow.configuration.repository.ConfigurazioneRepository;
 import it.autoflow.proposal.dto.PropostaDTO;
@@ -45,6 +46,9 @@ class PropostaServiceImplTest {
 
     @Mock
     private ConfigurazioneRepository configurazioneRepository;
+
+    @Mock
+    private NotificaService notificaService;
 
     @InjectMocks
     private PropostaServiceImpl propostaService;
@@ -225,5 +229,27 @@ class PropostaServiceImplTest {
 
         assertEquals("Operatore non autorizzato", ex.getMessage());
         verify(propostaRepository, never()).save(any());
+    }
+
+    /** Il cliente viene avvisato e un errore di posta non annulla il cambio di stato. */
+    @Test
+    void cambioDiStato_notificaIlClienteAncheSeLaPostaNonFunziona() {
+        cliente.setEmail("cliente@example.com");
+        Proposta proposta = new Proposta();
+        proposta.setId(100L);
+        proposta.setCliente(cliente);
+        proposta.setConfigurazione(configurazioneValida);
+        proposta.setStato(StatoProposta.INVIATA);
+        when(propostaRepository.findById(100L)).thenReturn(Optional.of(proposta));
+        when(propostaRepository.save(proposta)).thenReturn(proposta);
+        doThrow(new org.springframework.mail.MailSendException("server non raggiungibile"))
+                .when(notificaService).inviaStatoProposta(any(), any(), any());
+
+        PropostaDTO dto = new PropostaDTO();
+        dto.setPrezzoProposta(new BigDecimal("20000.00"));
+        dto.setStato(StatoProposta.ACCETTATA);
+        assertEquals(StatoProposta.ACCETTATA, propostaService.update(100L, dto).getStato());
+        propostaService.update(100L, dto); // stesso stato: nessun nuovo avviso
+        verify(notificaService, times(1)).inviaStatoProposta("cliente@example.com", 100L, "ACCETTATA");
     }
 }

@@ -199,7 +199,7 @@ const VehicleListPage: React.FC = () => {
                     <div className="adminveh-header-right">
                         <nav className="adminveh-nav">
                             <Link
-                                to="/"
+                                to="/profilo"
                                 className="showroom-header-link"
                             >
                                 Profilo
@@ -574,6 +574,7 @@ const VehicleListPage: React.FC = () => {
                                             <td>
                                                 <select
                                                     className="adminveh-table-select"
+                                                    aria-label={`Stato di ${v.marca} ${v.modello}, targa ${v.targa ?? 'assente'}`}
                                                     value={v.stato}
                                                     onChange={(e) =>
                                                         handleChangeStato(

@@ -255,7 +255,7 @@ const ConfigurationListPage: React.FC = () => {
                     <div className="admincfg-header-right">
                         <nav className="admincfg-nav">
                             <Link
-                                to="/"
+                                to="/profilo"
                                 className="showroom-header-link"
                             >
                                 Profilo

@@ -74,7 +74,7 @@ export default function LoginPage() {
     }
 
     return (
-        <div className="login-page" data-test="login-page">
+        <main className="login-page" data-test="login-page">
             <form
                 className="login-card"
                 data-test="login-form"
@@ -129,6 +129,6 @@ export default function LoginPage() {
                     {loading ? 'Accesso in corso...' : 'Entra'}
                 </button>
             </form>
-        </div>
+        </main>
     );
 }

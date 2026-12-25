@@ -64,7 +64,7 @@ const ProfilePage: React.FC = () => {
 
     function handleBack() {
         if (auth.ruolo === 'CLIENTE') {
-            navigate('/')
+            navigate('/showroom')
         } else {
             navigate('/admin')
         }

@@ -55,7 +55,7 @@ const AdminProposalsListPage: React.FC = () => {
                     <div className="adminprop-header-right">
                         <nav className="adminprop-nav">
                             <Link
-                                to="/"
+                                to="/profilo"
                                 className="showroom-header-link"
                             >
                                 Profilo

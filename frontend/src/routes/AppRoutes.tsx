@@ -1,4 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
+import HomePage from '../pages/home/HomePage'
+import RiassortimentoPage from '../pages/restocking/RiassortimentoPage'
 import LoginPage from '../pages/authentication/LoginPage'
 import AdminDashboard from '../pages/user/AdminDashboard'
 import { ProtectedRoute } from '../components/layout/ProtectedRoute'
@@ -27,7 +29,7 @@ import ProfilePage from "../pages/user/ProfilePage.tsx";
 const AppRoutes: React.FC = () => {
     return (
         <Routes>
-            <Route path="/" element={<ShowroomPage />} />
+            <Route path="/" element={<HomePage />} />
             <Route path="/showroom" element={<ShowroomPage />} />
             <Route path="/showroom/:id" element={<ShowroomDettaglioPage />} />
             <Route path="/register" element={<RegisterClientePage />} />
@@ -175,6 +177,15 @@ const AppRoutes: React.FC = () => {
                 }
             />
 
+            <Route
+                path="/admin/riassortimento"
+                element={
+                    <ProtectedRoute allowedRoles={['AMMINISTRATORE']}>
+                        <RiassortimentoPage />
+                    </ProtectedRoute>
+                }
+            />
+
             {/* FATTURE CLIENTE */}
             <Route
                 path="/cliente/fatture"
@@ -184,9 +195,6 @@ const AppRoutes: React.FC = () => {
                     </ProtectedRoute>
                 }
             />
-
-            {/* se vai su / ti porto alla dashboard (se non sei loggato, ProtectedRoute ti manda a /login) */}
-            <Route path="/" element={<Navigate to="/admin" replace/>}/>
 
             {/* qualunque altra rotta sconosciuta → /login */}
             <Route path="*" element={<Navigate to="/login" replace/>}/>

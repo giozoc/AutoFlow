@@ -58,7 +58,7 @@ const RegisterClientePage: React.FC = () => {
 
     return (
         <div className="reg-page">
-            <div className="reg-card">
+            <main className="reg-card">
                 <h1 className="reg-title">Registrazione cliente</h1>
                 <p className="reg-subtitle">
                     Compila i campi per creare il tuo account <strong>AutoFlow</strong>.
@@ -207,7 +207,7 @@ const RegisterClientePage: React.FC = () => {
                         Accedi
                     </Link>
                 </p>
-            </div>
+            </main>
         </div>
     )
 }

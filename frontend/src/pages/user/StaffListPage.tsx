@@ -189,7 +189,7 @@ const StaffListPage: React.FC = () => {
                     <div className="adminstaff-header-right">
                         <nav className="adminstaff-nav">
                             <Link
-                                to="/"
+                                to="/profilo"
                                 className="showroom-header-link"
                             >
                                 Profilo

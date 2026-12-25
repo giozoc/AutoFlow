@@ -1,12 +1,18 @@
 package it.autoflow.proposal.controller;
 
+import it.autoflow.commons.entity.DocumentoPDF;
+import it.autoflow.commons.service.FileStorageService;
+import it.autoflow.commons.service.PdfDocumentService;
 import it.autoflow.security.UtenteCorrente;
 import it.autoflow.proposal.dto.PropostaDTO;
 import it.autoflow.proposal.service.PropostaService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.List;
 
 @RestController
@@ -15,10 +21,15 @@ public class PropostaController {
 
     private final PropostaService propostaService;
     private final UtenteCorrente utenteCorrente;
+    private final PdfDocumentService pdfDocumentService;
+    private final FileStorageService fileStorageService;
 
-    public PropostaController(PropostaService propostaService, UtenteCorrente utenteCorrente) {
+    public PropostaController(PropostaService propostaService, UtenteCorrente utenteCorrente,
+                             PdfDocumentService pdfDocumentService, FileStorageService fileStorageService) {
         this.propostaService = propostaService;
         this.utenteCorrente = utenteCorrente;
+        this.pdfDocumentService = pdfDocumentService;
+        this.fileStorageService = fileStorageService;
     }
 
     @GetMapping
@@ -34,6 +45,14 @@ public class PropostaController {
         PropostaDTO dto = propostaService.findById(id);
         utenteCorrente.verificaAccessoCliente(dto.getClienteId());
         return perUtente(dto);
+    }
+
+    /** Preventivo in PDF, generato con i dati attuali della proposta. */
+    @GetMapping(value = "/{id}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    public byte[] pdf(@PathVariable Long id) throws IOException {
+        utenteCorrente.verificaAccessoCliente(propostaService.findById(id).getClienteId());
+        DocumentoPDF documento = pdfDocumentService.generateProposalPdf(id);
+        return Files.readAllBytes(fileStorageService.load(documento.getPath()).toPath());
     }
 
     @GetMapping("/cliente/{clienteId}")

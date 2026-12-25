@@ -1,9 +1,10 @@
 // src/services/showroomService.ts
 import axios from 'axios'
+import { API_URL } from './apiConfig'
 import type { ShowroomFiltro } from '../entities/showroom'
 import type { VeicoloDTO } from '../entities/vehicle'
 
-const API_BASE_URL = 'http://localhost:8080'
+const API_BASE_URL = API_URL
 
 // Ricerca veicoli per lo showroom pubblico
 export async function searchShowroom(

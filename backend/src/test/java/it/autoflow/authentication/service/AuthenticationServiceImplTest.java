@@ -236,11 +236,11 @@ class AuthenticationServiceImplTest {
         assertFalse(passwordRifiutata("a".repeat(72)));
     }
 
-    /** TC1_12 – Password più corta di 8 caratteri. */
+    /** TC1_12 – Password più corta di 15 caratteri. */
     @Test
     void tc1_12_passwordTroppoCorta_rifiutata() {
-        assertTrue(passwordRifiutata("Abc123!"));
-        assertFalse(passwordRifiutata("Abc1234!"));
+        assertTrue(passwordRifiutata("Abcdefg123456!"));
+        assertFalse(passwordRifiutata("Abcdefg1234567!"));
     }
 
     private static boolean passwordRifiutata(String password) {

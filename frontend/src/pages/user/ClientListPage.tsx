@@ -141,7 +141,7 @@ const ClientListPage: React.FC = () => {
 
                         <nav className="admincli-nav">
                             <Link
-                                to="/"
+                                to="/profilo"
                                 className="showroom-header-link"
                             >
                                 Profilo

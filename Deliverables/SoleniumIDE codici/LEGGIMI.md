@@ -1,6 +1,6 @@
 # Test di sistema (TC1-TC3)
 
-Ultima esecuzione: 25/12/2026, Mozilla Firefox 162.0.2 e Google Chrome 159, 28 casi superati su 28 con entrambi.
+Ultima esecuzione: 25/12/2026, Mozilla Firefox 162.0.2, Google Chrome 159 e Microsoft Edge 159, 28 casi superati su 28 con tutti e tre.
 
 Backend su `localhost:8080`, frontend su `localhost:5173`. Clienti da preparare in un database di prova:
 

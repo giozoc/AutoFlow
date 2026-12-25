@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Implementazione per lo sviluppo: scrive il link nel log invece di inviare un'e-mail.
- * È esclusa dal profilo "prod", nel quale va fornita un'implementazione con un server SMTP.
+ * È esclusa dal profilo "prod", nel quale è sostituita da {@link SmtpNotificaService}.
  */
 @Service
 @Profile("!prod")
@@ -22,5 +22,10 @@ public class LogNotificaService implements NotificaService {
     @Override
     public void inviaResetPassword(String email, String token) {
         log.info("[SVILUPPO] Reset password per {}: {}/password/reset?token={}", email, frontendUrl, token);
+    }
+
+    @Override
+    public void inviaStatoProposta(String email, Long propostaId, String stato) {
+        log.info("[SVILUPPO] Proposta {} per {}: nuovo stato {}", propostaId, email, stato);
     }
 }

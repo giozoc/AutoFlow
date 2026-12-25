@@ -6,6 +6,7 @@ import {
     getProposta,
     acceptProposta,
     rejectProposta,
+    downloadPreventivoPdf,
 } from '../../services/proposalService'
 import { getConfigurazioneById } from '../../services/configurationService'
 import { getVeicoloById } from '../../services/vehicleService'
@@ -103,6 +104,17 @@ const ClientPropostaDetailPage: React.FC = () => {
             setError(messaggioErrore(e, 'Errore durante il rifiuto della proposta.'))
         } finally {
             setSaving(false)
+        }
+    }
+
+    async function handleDownload() {
+        if (!proposta) return
+        setError(null)
+        try {
+            await downloadPreventivoPdf(proposta.id)
+        } catch (e) {
+            console.error(e)
+            setError('Errore durante il download del preventivo.')
         }
     }
 
@@ -220,6 +232,16 @@ const ClientPropostaDetailPage: React.FC = () => {
                                     {proposta.noteCliente ?? '-'}
                                 </span>
                             </div>
+                        </div>
+                        <div className="prop-actions">
+                            <button
+                                type="button"
+                                className="prop-primary-btn"
+                                onClick={handleDownload}
+                                data-test="download-preventivo"
+                            >
+                                Scarica preventivo
+                            </button>
                         </div>
                     </section>
 

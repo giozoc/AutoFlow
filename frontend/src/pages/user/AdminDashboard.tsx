@@ -33,7 +33,7 @@ const AdminDashboard: React.FC = () => {
                     <div className="admindash-header-right">
                         <nav className="admindash-nav">
                             <Link
-                                to="/"
+                                to="/profilo"
                                 className="showroom-header-link"
                             >
                                 Profilo
@@ -89,6 +89,14 @@ const AdminDashboard: React.FC = () => {
                             >
                                 Statistiche
                             </Link>
+                            {isAdmin && (
+                                <Link
+                                    to="/admin/riassortimento"
+                                    className="admindash-nav-link"
+                                >
+                                    Riassortimento
+                                </Link>
+                            )}
                         </nav>
 
                         <button

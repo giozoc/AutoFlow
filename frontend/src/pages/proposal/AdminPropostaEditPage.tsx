@@ -209,10 +209,11 @@ const AdminPropostaEditPage: React.FC = () => {
 
                         <div className="aprop-form-grid">
                             <div className="aprop-form-group">
-                                <label className="aprop-label">
+                                <label htmlFor="proposta-cliente-id" className="aprop-label">
                                     Cliente ID
                                 </label>
                                 <input
+                                    id="proposta-cliente-id"
                                     type="number"
                                     value={proposta.clienteId}
                                     disabled
@@ -221,10 +222,11 @@ const AdminPropostaEditPage: React.FC = () => {
                             </div>
 
                             <div className="aprop-form-group">
-                                <label className="aprop-label">
+                                <label htmlFor="proposta-addetto-vendite-id" className="aprop-label">
                                     Addetto vendite ID
                                 </label>
                                 <input
+                                    id="proposta-addetto-vendite-id"
                                     type="number"
                                     value={proposta.addettoVenditeId ?? ''}
                                     readOnly
@@ -234,10 +236,11 @@ const AdminPropostaEditPage: React.FC = () => {
                             </div>
 
                             <div className="aprop-form-group">
-                                <label className="aprop-label">
+                                <label htmlFor="proposta-configurazione-id" className="aprop-label">
                                     Configurazione ID
                                 </label>
                                 <input
+                                    id="proposta-configurazione-id"
                                     type="number"
                                     value={proposta.configurazioneId}
                                     disabled
@@ -246,10 +249,11 @@ const AdminPropostaEditPage: React.FC = () => {
                             </div>
 
                             <div className="aprop-form-group">
-                                <label className="aprop-label">
+                                <label htmlFor="proposta-prezzo-proposta" className="aprop-label">
                                     Prezzo proposta
                                 </label>
                                 <input
+                                    id="proposta-prezzo-proposta"
                                     type="number"
                                     value={proposta.prezzoProposta}
                                     disabled={puòGenerareFattura}
@@ -264,8 +268,9 @@ const AdminPropostaEditPage: React.FC = () => {
                             </div>
 
                             <div className="aprop-form-group">
-                                <label className="aprop-label">Stato</label>
+                                <label htmlFor="proposta-stato" className="aprop-label">Stato</label>
                                 <select
+                                    id="proposta-stato"
                                     value={proposta.stato}
                                     onChange={(e) =>
                                         handleChange(
@@ -286,10 +291,11 @@ const AdminPropostaEditPage: React.FC = () => {
                             </div>
 
                             <div className="aprop-form-group">
-                                <label className="aprop-label">
+                                <label htmlFor="proposta-data-creazione" className="aprop-label">
                                     Data creazione
                                 </label>
                                 <input
+                                    id="proposta-data-creazione"
                                     type="text"
                                     value={new Date(proposta.dataCreazione).toLocaleString('it-IT')}
                                     disabled
@@ -298,10 +304,11 @@ const AdminPropostaEditPage: React.FC = () => {
                             </div>
 
                             <div className="aprop-form-group">
-                                <label className="aprop-label">
+                                <label htmlFor="proposta-data-scadenza" className="aprop-label">
                                     Data scadenza
                                 </label>
                                 <input
+                                    id="proposta-data-scadenza"
                                     type="date"
                                     value={proposta.dataScadenza?.slice(0, 10) ?? ''}
                                     onChange={(e) =>
@@ -318,10 +325,11 @@ const AdminPropostaEditPage: React.FC = () => {
                             </div>
 
                             <div className="aprop-form-group aprop-form-group--full">
-                                <label className="aprop-label">
+                                <label htmlFor="proposta-note-cliente" className="aprop-label">
                                     Note cliente
                                 </label>
                                 <textarea
+                                    id="proposta-note-cliente"
                                     value={proposta.noteCliente ?? ''}
                                     readOnly
                                     className="aprop-textarea aprop-textarea--readonly"
@@ -329,10 +337,11 @@ const AdminPropostaEditPage: React.FC = () => {
                             </div>
 
                             <div className="aprop-form-group aprop-form-group--full">
-                                <label className="aprop-label">
+                                <label htmlFor="proposta-note-interne" className="aprop-label">
                                     Note interne
                                 </label>
                                 <textarea
+                                    id="proposta-note-interne"
                                     value={proposta.noteInterne ?? ''}
                                     onChange={(e) =>
                                         handleChange(

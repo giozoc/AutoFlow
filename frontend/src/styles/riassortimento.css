@@ -1,0 +1,68 @@
+.riass-page {
+    width: 100vw;
+    min-height: 100vh;
+    background-color: #f5f5fb;
+    color: #111827;
+}
+
+.riass-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 3rem;
+}
+
+.riass-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.riass-title {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 600;
+}
+
+.riass-subtitle,
+.riass-note {
+    color: #4b5563;
+    font-size: 0.95rem;
+}
+
+.riass-back {
+    padding: 0.5rem 1.1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: #111827;
+    font-size: 0.9rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.riass-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background-color: #ffffff;
+}
+
+.riass-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.riass-table th,
+.riass-table td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+}
+
+.riass-table tbody th {
+    font-weight: 500;
+}

@@ -1,6 +1,7 @@
 package it.autoflow.proposal.service;
 
 import java.math.BigDecimal;
+import it.autoflow.authentication.service.NotificaService;
 import it.autoflow.configuration.entity.Configurazione;
 import it.autoflow.configuration.repository.ConfigurazioneRepository;
 import it.autoflow.proposal.dto.PropostaDTO;
@@ -15,6 +16,9 @@ import it.autoflow.user.repository.ClienteRepository;
 import it.autoflow.vehicle.entity.StatoVeicolo;
 import it.autoflow.vehicle.entity.Veicolo;
 import jakarta.persistence.EntityNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,19 +31,27 @@ import java.util.stream.Collectors;
 @Transactional
 public class PropostaServiceImpl implements PropostaService {
 
+    private static final Logger log = LoggerFactory.getLogger(PropostaServiceImpl.class);
+
+    /** Validità di una proposta creata senza data di scadenza. */
+    private static final int GIORNI_VALIDITA = 30;
+
     private final PropostaRepository propostaRepository;
     private final ClienteRepository clienteRepository;
     private final AddettoVenditeRepository addettoVenditeRepository;
     private final ConfigurazioneRepository configurazioneRepository;
+    private final NotificaService notificaService;
 
     public PropostaServiceImpl(PropostaRepository propostaRepository,
                                ClienteRepository clienteRepository,
                                AddettoVenditeRepository addettoVenditeRepository,
-                               ConfigurazioneRepository configurazioneRepository) {
+                               ConfigurazioneRepository configurazioneRepository,
+                               NotificaService notificaService) {
         this.propostaRepository = propostaRepository;
         this.clienteRepository = clienteRepository;
         this.addettoVenditeRepository = addettoVenditeRepository;
         this.configurazioneRepository = configurazioneRepository;
+        this.notificaService = notificaService;
     }
 
     @Override
@@ -133,7 +145,9 @@ public class PropostaServiceImpl implements PropostaService {
         proposta.setDataCreazione(
                 dto.getDataCreazione() != null ? dto.getDataCreazione() : LocalDateTime.now()
         );
-        proposta.setDataScadenza(dto.getDataScadenza());
+        proposta.setDataScadenza(
+                dto.getDataScadenza() != null ? dto.getDataScadenza() : LocalDateTime.now().plusDays(GIORNI_VALIDITA)
+        );
         proposta.setNoteCliente(dto.getNoteCliente());
         proposta.setNoteInterne(dto.getNoteInterne());
 
@@ -163,6 +177,7 @@ public class PropostaServiceImpl implements PropostaService {
             proposta.setAddettoVendite(addetto);
         }
 
+        StatoProposta precedente = proposta.getStato();
         proposta.setPrezzoProposta(dto.getPrezzoProposta());
         if (dto.getStato() != null) {
             cambiaStato(proposta, dto.getStato());
@@ -172,7 +187,18 @@ public class PropostaServiceImpl implements PropostaService {
         proposta.setNoteInterne(dto.getNoteInterne());
 
         proposta = propostaRepository.save(proposta);
+        if (proposta.getStato() != precedente) {
+            notificaCliente(proposta);
+        }
         return toDto(proposta);
+    }
+
+    @Override
+    @Scheduled(cron = "0 0 1 * * *")
+    public void chiudiProposteScadute() {
+        propostaRepository.findByStatoInAndDataScadenzaBefore(
+                        List.of(StatoProposta.INVIATA, StatoProposta.ACCETTATA), LocalDateTime.now())
+                .forEach(p -> cambiaStato(p, StatoProposta.SCADUTA));
     }
 
     @Override
@@ -232,6 +258,16 @@ public class PropostaServiceImpl implements PropostaService {
             liberaVeicolo(proposta);
         }
         proposta.setStato(nuovo);
+    }
+
+    /** Un problema di posta non deve annullare la modifica della proposta. */
+    private void notificaCliente(Proposta proposta) {
+        try {
+            notificaService.inviaStatoProposta(proposta.getCliente().getEmail(), proposta.getId(),
+                    proposta.getStato().name());
+        } catch (RuntimeException e) {
+            log.error("Notifica non inviata per la proposta {}", proposta.getId(), e);
+        }
     }
 
     private void liberaVeicolo(Proposta proposta) {

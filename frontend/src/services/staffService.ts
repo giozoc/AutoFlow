@@ -1,9 +1,10 @@
 // src/services/staffService.ts
 import axios from 'axios'
+import { API_URL } from './apiConfig'
 import type { AddettoVenditeDTO } from '../entities/user'
 import { authHeaders } from './authService'
 
-const API_BASE_URL = 'http://localhost:8080'
+const API_BASE_URL = API_URL
 
 export async function getAllStaff(): Promise<AddettoVenditeDTO[]> {
     const res = await axios.get<AddettoVenditeDTO[]>(`${API_BASE_URL}/staff`, {

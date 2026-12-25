@@ -63,7 +63,7 @@ const ClientFattureListPage: React.FC = () => {
                             <div className="miefatture-user-info">
                                 <button
                                     className="miefatture-header-link"
-                                    onClick={() => navigate('/')}
+                                    onClick={() => navigate('/profilo')}
                                 >
                                     Profilo
                                 </button>

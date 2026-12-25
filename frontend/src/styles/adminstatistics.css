@@ -56,7 +56,7 @@ body {
 
 .adminstat-subtitle {
     font-size: 0.9rem;
-    color: #6b7280;
+    color: #4b5563;
 }
 
 /* NAV + LOGOUT */
@@ -195,7 +195,7 @@ body {
 
 .adminstat-kpi-label {
     font-size: 0.85rem;
-    color: #6b7280;
+    color: #4b5563;
 }
 
 .adminstat-kpi-value {
@@ -215,7 +215,7 @@ body {
 
 .adminstat-table-subtitle {
     font-size: 0.9rem;
-    color: #6b7280;
+    color: #4b5563;
 }
 
 .adminstat-table-wrapper {

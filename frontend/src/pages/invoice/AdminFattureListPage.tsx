@@ -71,7 +71,7 @@ const AdminFattureListPage: React.FC = () => {
                     <div className="adminfat-header-right">
                         <nav className="adminfat-nav">
                             <Link
-                                to="/"
+                                to="/profilo"
                                 className="showroom-header-link"
                             >
                                 Profilo
