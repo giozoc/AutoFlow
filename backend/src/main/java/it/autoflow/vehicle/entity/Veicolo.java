@@ -55,4 +55,19 @@ public class Veicolo {
 
     private LocalDateTime dataInserimento;
     private LocalDateTime dataUltimoAggiornamento;
+
+    /** La data di inserimento serve a ricostruire lo stock storico. */
+    @PrePersist
+    void allaCreazione() {
+        LocalDateTime ora = LocalDateTime.now();
+        if (dataInserimento == null) {
+            dataInserimento = ora;
+        }
+        dataUltimoAggiornamento = ora;
+    }
+
+    @PreUpdate
+    void allaModifica() {
+        dataUltimoAggiornamento = LocalDateTime.now();
+    }
 }

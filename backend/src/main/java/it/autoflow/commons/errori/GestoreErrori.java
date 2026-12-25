@@ -36,9 +36,9 @@ public class GestoreErrori {
         return Map.of("message", "Il veicolo è stato appena modificato. Aggiorna la pagina e riprova.");
     }
 
-    @ExceptionHandler(StatoVeicoloNonModificabileException.class)
+    @ExceptionHandler({StatoVeicoloNonModificabileException.class, ConfigurazioneNonModificabileException.class})
     @ResponseStatus(HttpStatus.CONFLICT)
-    public Map<String, String> statoNonModificabile(StatoVeicoloNonModificabileException e) {
+    public Map<String, String> nonModificabile(IllegalStateException e) {
         return Map.of("message", e.getMessage());
     }
 }

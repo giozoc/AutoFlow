@@ -13,4 +13,6 @@ public interface PropostaRepository extends JpaRepository<Proposta, Long> {
     List<Proposta> findByAddettoVendite_Id(Long addettoVenditeId);
 
     long countByStato(StatoProposta stato);
+
+    boolean existsByConfigurazione_IdAndStatoNot(Long configurazioneId, StatoProposta stato);
 }

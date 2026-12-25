@@ -5,6 +5,7 @@ import type { OptionalAccessorioDTO } from '../../entities/optional'
 import type { PropostaDTO } from '../../entities/proposal'
 
 import { getAllVeicoli } from '../../services/vehicleService'
+import { messaggioErrore } from '../../services/errorMessage'
 import { getAllOptional } from '../../services/optionalService'
 import {
     getAllConfigurazioni,
@@ -184,7 +185,7 @@ const ClientConfigurationPage: React.FC = () => {
             setConfigurazioni((prev) => prev.filter((c) => c.id !== id))
         } catch (err) {
             console.error(err)
-            alert('Errore durante l’eliminazione della configurazione.')
+            alert(messaggioErrore(err, 'Errore durante l’eliminazione della configurazione.'))
         }
     }
 

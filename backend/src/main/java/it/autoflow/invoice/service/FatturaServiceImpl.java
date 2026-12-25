@@ -222,7 +222,7 @@ public class FatturaServiceImpl implements FatturaService {
 
         // il repo ora restituisce una Fattura
         Fattura lastFattura =
-                fatturaRepository.findTopByNumeroFatturaStartingWithOrderByNumeroFatturaDesc(prefix);
+                fatturaRepository.findUltimaPerPrefisso(prefix);
 
         int next = 1;
         if (lastFattura != null && lastFattura.getNumeroFattura() != null) {

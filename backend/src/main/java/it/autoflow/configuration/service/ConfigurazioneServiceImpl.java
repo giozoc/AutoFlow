@@ -1,6 +1,7 @@
 package it.autoflow.configuration.service;
 
 import java.math.BigDecimal;
+import it.autoflow.commons.errori.ConfigurazioneNonModificabileException;
 import it.autoflow.configuration.dto.ConfigurazioneDTO;
 import it.autoflow.configuration.entity.Configurazione;
 import it.autoflow.configuration.entity.OptionalAccessorio;
@@ -28,6 +29,7 @@ public class ConfigurazioneServiceImpl implements ConfigurazioneService {
     private final OptionalAccessorioRepository optionalAccessorioRepository;
     private final ClienteRepository clienteRepository;
     private final VeicoloRepository veicoloRepository;
+    private final UsoConfigurazione usoConfigurazione;
 
     @Override
     public ConfigurazioneDTO creaConfigurazione(ConfigurazioneDTO dto) {
@@ -74,6 +76,7 @@ public class ConfigurazioneServiceImpl implements ConfigurazioneService {
         configurazione.setDataCreazione(
                 dto.getDataCreazione() != null ? dto.getDataCreazione() : LocalDateTime.now()
         );
+        configurazione.setUltimaModifica(LocalDateTime.now());
 
         configurazione.setNote(dto.getNote());
 
@@ -100,6 +103,7 @@ public class ConfigurazioneServiceImpl implements ConfigurazioneService {
     public ConfigurazioneDTO update(Long id, ConfigurazioneDTO dto) {
         Configurazione configurazione = configurazioneRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Configurazione non trovata con id: " + id));
+        verificaModificabile(id);
 
         // Cliente
         if (dto.getClienteId() != null &&
@@ -157,6 +161,8 @@ public class ConfigurazioneServiceImpl implements ConfigurazioneService {
         }
         configurazione.setNote(dto.getNote());
 
+        configurazione.setUltimaModifica(LocalDateTime.now());
+
         Configurazione updated = configurazioneRepository.save(configurazione);
         return toDto(updated);
     }
@@ -166,7 +172,15 @@ public class ConfigurazioneServiceImpl implements ConfigurazioneService {
         if (!configurazioneRepository.existsById(id)) {
             throw new EntityNotFoundException("Configurazione non trovata con id: " + id);
         }
+        verificaModificabile(id);
         configurazioneRepository.deleteById(id);
+    }
+
+    /** Dopo l'invio della proposta la configurazione deve continuare a descrivere il veicolo trattato. */
+    private void verificaModificabile(Long id) {
+        if (usoConfigurazione.inPropostaInviata(id)) {
+            throw new ConfigurazioneNonModificabileException();
+        }
     }
 
     // -------------------- MAPPING --------------------

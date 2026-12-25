@@ -76,7 +76,7 @@ class FatturaServiceImplTest {
         given(propostaRepository.findById(10L)).willReturn(Optional.of(proposta));
 
         // numerazione fattura: nessuna fattura precedente
-        given(fatturaRepository.findTopByNumeroFatturaStartingWithOrderByNumeroFatturaDesc(prefix))
+        given(fatturaRepository.findUltimaPerPrefisso(prefix))
                 .willReturn(null);
 
         // repository cliente (usato dentro create())
@@ -185,7 +185,7 @@ class FatturaServiceImplTest {
         proposta.setStato(StatoProposta.COMPLETATA);
 
         given(propostaRepository.findById(10L)).willReturn(Optional.of(proposta));
-        given(fatturaRepository.findTopByNumeroFatturaStartingWithOrderByNumeroFatturaDesc(prefix))
+        given(fatturaRepository.findUltimaPerPrefisso(prefix))
                 .willReturn(null);
         given(clienteRepository.findById(1L)).willReturn(Optional.of(cliente));
 

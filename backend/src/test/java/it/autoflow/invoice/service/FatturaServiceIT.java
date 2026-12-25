@@ -260,4 +260,35 @@ class FatturaServiceIT {
         assertEquals("Impossibile generare il PDF – spazio insufficiente", ex.getMessage());
         // niente assert sul DB: dipende dalla transazione se la fattura viene salvata o rollbackata
     }
+
+    /** Oltre 999 fatture nell'anno il progressivo passa a quattro cifre e deve continuare a crescere. */
+    @Test
+    void ultimaFattura_confrontaIlProgressivoComeNumero() {
+        Cliente cliente = new Cliente();
+        cliente.setUsername("numerazione@example.com");
+        cliente.setPassword("pwd");
+        cliente.setRuolo(Ruolo.CLIENTE);
+        cliente.setAttivo(true);
+        cliente = clienteRepository.save(cliente);
+
+        for (String numero : List.of("AF-2020-1000", "AF-2020-999", "AF-2021-001")) {
+            Proposta p = new Proposta();
+            p.setCliente(cliente);
+            p.setConfigurazione(creaConfigurazionePerCliente(cliente));
+            p.setPrezzoProposta(new BigDecimal("16000.00"));
+            p.setStato(StatoProposta.COMPLETATA);
+            p.setDataCreazione(LocalDateTime.now());
+
+            Fattura f = new Fattura();
+            f.setNumeroFattura(numero);
+            f.setDataEmissione(LocalDate.of(2020, 12, 31));
+            f.setCliente(cliente);
+            f.setProposta(propostaRepository.save(p));
+            f.setImportoTotale(new BigDecimal("16000.00"));
+            fatturaRepository.save(f);
+        }
+
+        assertEquals("AF-2020-1000", fatturaRepository.findUltimaPerPrefisso("AF-2020-").getNumeroFattura());
+        assertNull(fatturaRepository.findUltimaPerPrefisso("AF-2019-"));
+    }
 }

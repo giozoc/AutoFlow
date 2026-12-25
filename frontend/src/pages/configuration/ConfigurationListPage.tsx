@@ -18,6 +18,7 @@ import {
 } from '../../services/configurationService'
 import { getTutteLeProposte } from '../../services/proposalService'
 import { getAuthState, logout } from '../../services/authService'
+import { messaggioErrore } from '../../services/errorMessage'
 
 import '../../styles/adminconfig.css'
 
@@ -191,9 +192,12 @@ const ConfigurationListPage: React.FC = () => {
         } catch (err) {
             console.error(err)
             setError(
-                editingId != null
-                    ? "Errore nell'aggiornamento della configurazione."
-                    : "Errore nella creazione della configurazione.",
+                messaggioErrore(
+                    err,
+                    editingId != null
+                        ? "Errore nell'aggiornamento della configurazione."
+                        : "Errore nella creazione della configurazione.",
+                ),
             )
         } finally {
             setSaving(false)
@@ -210,7 +214,7 @@ const ConfigurationListPage: React.FC = () => {
             }
         } catch (err) {
             console.error(err)
-            alert("Errore durante l'eliminazione della configurazione.")
+            alert(messaggioErrore(err, "Errore durante l'eliminazione della configurazione."))
         }
     }
 

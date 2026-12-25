@@ -126,7 +126,7 @@ const StatisticsPage: React.FC = () => {
                 </header>
 
                 {/* TITOLO PAGINA */}
-                <h1 className="adminstat-title">Dashboard statistiche</h1>
+                <h1 className="adminstat-title">Statistiche operative</h1>
 
                 {error && <p style={{ color: 'red' }}>{error}</p>}
 

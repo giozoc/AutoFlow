@@ -36,5 +36,12 @@ public interface FatturaRepository extends JpaRepository<Fattura, Long> {
 
     long countByDataPagamentoIsNull();
 
-    Fattura findTopByNumeroFatturaStartingWithOrderByNumeroFatturaDesc(String prefix);
+    /** Prima la lunghezza: in ordine alfabetico AF-2026-999 seguirebbe AF-2026-1000. */
+    @Query("""
+           select f from Fattura f
+           where f.numeroFattura like concat(:prefisso, '%')
+           order by length(f.numeroFattura) desc, f.numeroFattura desc
+           limit 1
+           """)
+    Fattura findUltimaPerPrefisso(@Param("prefisso") String prefisso);
 }
