@@ -286,7 +286,7 @@ const ClientConfigurationPage: React.FC = () => {
                                 className="mieconf-form"
                             >
                                 {/* Veicolo */}
-                                <div className="mieconf-form-group">
+                                <div className="mieconf-form-group mieconf-form-group--full">
                                     <label
                                         htmlFor="veicoloId"
                                         className="mieconf-form-label"
