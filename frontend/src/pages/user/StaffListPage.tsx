@@ -245,6 +245,11 @@ const StaffListPage: React.FC = () => {
                             >
                                 Statistiche
                             </Link>
+                            {isAdmin && (
+                                <Link to="/admin/riassortimento" className="adminstaff-nav-link">
+                                    Riassortimento
+                                </Link>
+                            )}
                         </nav>
 
                         <button

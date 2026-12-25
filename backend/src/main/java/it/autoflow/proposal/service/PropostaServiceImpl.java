@@ -182,7 +182,9 @@ public class PropostaServiceImpl implements PropostaService {
         if (dto.getStato() != null) {
             cambiaStato(proposta, dto.getStato());
         }
-        proposta.setDataScadenza(dto.getDataScadenza());
+        if (dto.getDataScadenza() != null) {
+            proposta.setDataScadenza(dto.getDataScadenza());
+        }
         proposta.setNoteCliente(dto.getNoteCliente());
         proposta.setNoteInterne(dto.getNoteInterne());
 

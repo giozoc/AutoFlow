@@ -314,6 +314,11 @@ const ConfigurationListPage: React.FC = () => {
                             >
                                 Statistiche
                             </Link>
+                            {isAdmin && (
+                                <Link to="/admin/riassortimento" className="admincfg-nav-link">
+                                    Riassortimento
+                                </Link>
+                            )}
                         </nav>
 
                         <button

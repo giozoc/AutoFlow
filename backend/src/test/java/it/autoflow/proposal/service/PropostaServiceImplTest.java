@@ -249,7 +249,10 @@ class PropostaServiceImplTest {
         dto.setPrezzoProposta(new BigDecimal("20000.00"));
         dto.setStato(StatoProposta.ACCETTATA);
         assertEquals(StatoProposta.ACCETTATA, propostaService.update(100L, dto).getStato());
+        LocalDateTime scadenza = LocalDateTime.of(2027, 1, 24, 10, 0);
+        proposta.setDataScadenza(scadenza);
         propostaService.update(100L, dto); // stesso stato: nessun nuovo avviso
+        assertEquals(scadenza, proposta.getDataScadenza(), "una data vuota non cancella la scadenza");
         verify(notificaService, times(1)).inviaStatoProposta("cliente@example.com", 100L, "ACCETTATA");
     }
 }

@@ -111,6 +111,11 @@ const AdminProposalsListPage: React.FC = () => {
                             >
                                 Statistiche
                             </Link>
+                            {isAdmin && (
+                                <Link to="/admin/riassortimento" className="adminprop-nav-link">
+                                    Riassortimento
+                                </Link>
+                            )}
                         </nav>
 
                         <button

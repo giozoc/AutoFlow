@@ -24,6 +24,7 @@ spring:
 
 
 server:
+  address: 127.0.0.1   # raggiungibile solo dal gateway sullo stesso computer
   port: 8080
 
 autoflow:

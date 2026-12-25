@@ -128,6 +128,11 @@ const AdminFattureListPage: React.FC = () => {
                             >
                                 Statistiche
                             </Link>
+                            {isAdmin && (
+                                <Link to="/admin/riassortimento" className="adminfat-nav-link">
+                                    Riassortimento
+                                </Link>
+                            )}
                         </nav>
 
                         <button

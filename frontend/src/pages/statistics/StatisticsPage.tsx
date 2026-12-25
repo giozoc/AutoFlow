@@ -109,11 +109,16 @@ const StatisticsPage: React.FC = () => {
                             </Link>
                             {/* voce per questa pagina */}
                             <Link
-                                to="/admin/statistiche"
+                                to="/admin/statistics"
                                 className="adminstat-nav-link adminstat-nav-link--active"
                             >
                                 Statistiche
                             </Link>
+                            {isAdmin && (
+                                <Link to="/admin/riassortimento" className="adminstat-nav-link">
+                                    Riassortimento
+                                </Link>
+                            )}
                         </nav>
 
                         <button
