@@ -1,7 +1,7 @@
 package it.autoflow.authentication.dto;
 
+import it.autoflow.authentication.utils.PasswordValida;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 @Data
@@ -11,6 +11,6 @@ public class PasswordResetConfirmDTO {
     private String token;
 
     @NotBlank(message = "La nuova password è obbligatoria.")
-    @Size(min = 8, message = "La password deve contenere almeno 8 caratteri.")
+    @PasswordValida
     private String nuovaPassword;
 }

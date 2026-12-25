@@ -1,5 +1,6 @@
 package it.autoflow.vehicle.dto;
 
+import java.math.BigDecimal;
 import it.autoflow.vehicle.entity.StatoVeicolo;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -32,7 +33,7 @@ public class VeicoloDTO {
 
     @NotNull(message = "Il prezzo base è obbligatorio.")
     @PositiveOrZero(message = "Il prezzo base non può essere negativo.")
-    private Double prezzoBase;
+    private BigDecimal prezzoBase;
 
     @PositiveOrZero(message = "Il chilometraggio non può essere negativo.")
     private Integer chilometraggio;

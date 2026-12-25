@@ -28,6 +28,10 @@ const FirstPasswordChangePage: React.FC = () => {
         setError(null);
         setSuccess(null);
 
+        if (newPassword.length < 8) {
+            setError('La password deve contenere almeno 8 caratteri.');
+            return;
+        }
         if (newPassword !== confirmPassword) {
             // Caso FE specifico per TC3: password non coincidono
             setError('Le password non coincidono.');

@@ -299,9 +299,9 @@ const ShowroomPage: React.FC = () => {
                                         </p>
                                         <p className="showroom-card-info">
                                             Chilometraggio:{' '}
-                                            {v.chilometraggio.toLocaleString(
+                                            {v.chilometraggio?.toLocaleString(
                                                 'it-IT',
-                                            )}{' '}
+                                            ) ?? 'n.d.'}{' '}
                                             km
                                         </p>
                                         <p className="showroom-card-info">

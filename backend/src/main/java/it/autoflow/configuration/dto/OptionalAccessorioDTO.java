@@ -1,6 +1,7 @@
 package it.autoflow.configuration.dto;
 
 
+import java.math.BigDecimal;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -23,5 +24,5 @@ public class OptionalAccessorioDTO {
 
     @NotNull(message = "Il prezzo è obbligatorio.")
     @PositiveOrZero(message = "Il prezzo non può essere negativo.")
-    private Double prezzo;
+    private BigDecimal prezzo;
 }

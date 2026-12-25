@@ -1,5 +1,6 @@
 package it.autoflow.proposal.entity;
 
+import java.math.BigDecimal;
 import it.autoflow.configuration.entity.Configurazione;
 import it.autoflow.proposal.entity.StatoProposta;
 import it.autoflow.user.entity.AddettoVendite;
@@ -33,8 +34,8 @@ public class Proposta {
     @JoinColumn(name = "configurazione_id", nullable = false)
     private Configurazione configurazione;
 
-    @Column(name = "prezzo_proposta", nullable = false)
-    private Double prezzoProposta;
+    @Column(name = "prezzo_proposta", nullable = false, precision = 12, scale = 2)
+    private BigDecimal prezzoProposta;
 
     @Column(name = "note_cliente")
     private String noteCliente;

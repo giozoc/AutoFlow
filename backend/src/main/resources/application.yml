@@ -23,3 +23,8 @@ autoflow:
   admin:
     email: ${AUTOFLOW_ADMIN_EMAIL:}
     password: ${AUTOFLOW_ADMIN_PASSWORD:}
+  # Dati fittizi stampati sulla fattura simulata
+  cedente:
+    denominazione: Concessionaria di prova S.r.l. (dati fittizi)
+    sede: Via Esempio 1, 84084 Fisciano (SA)
+    partita-iva: "00000000000"

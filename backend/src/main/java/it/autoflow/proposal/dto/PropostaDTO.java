@@ -1,5 +1,6 @@
 package it.autoflow.proposal.dto;
 
+import java.math.BigDecimal;
 import it.autoflow.proposal.entity.StatoProposta;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -21,7 +22,7 @@ public class PropostaDTO {
     private Long configurazioneId;
 
     @NotNull
-    private Double prezzoProposta;
+    private BigDecimal prezzoProposta;
 
     private String noteCliente;
     private String noteInterne;

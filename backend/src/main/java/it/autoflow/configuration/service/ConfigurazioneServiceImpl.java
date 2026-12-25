@@ -1,5 +1,6 @@
 package it.autoflow.configuration.service;
 
+import java.math.BigDecimal;
 import it.autoflow.configuration.dto.ConfigurazioneDTO;
 import it.autoflow.configuration.entity.Configurazione;
 import it.autoflow.configuration.entity.OptionalAccessorio;
@@ -42,23 +43,23 @@ public class ConfigurazioneServiceImpl implements ConfigurazioneService {
                 .orElseThrow(() -> new EntityNotFoundException("Veicolo non trovato con id: " + dto.getVeicoloId()));
         configurazione.setVeicolo(veicolo);
 
-        // Prezzo base dal veicolo (Double)
-        Double prezzoBase = veicolo.getPrezzoBase();
+        // Prezzo base dal veicolo
+        BigDecimal prezzoBase = veicolo.getPrezzoBase();
         if (prezzoBase == null) {
-            prezzoBase = 0.0;
+            prezzoBase = BigDecimal.ZERO;
         }
         configurazione.setPrezzoBase(prezzoBase);
 
         // Optional
         Set<OptionalAccessorio> opzionali = new HashSet<>();
-        Double totaleOptional = 0.0;
+        BigDecimal totaleOptional = BigDecimal.ZERO;
 
         if (dto.getOptionalIds() != null && !dto.getOptionalIds().isEmpty()) {
             opzionali = new HashSet<>(optionalAccessorioRepository.findAllById(dto.getOptionalIds()));
 
             for (OptionalAccessorio opt : opzionali) {
                 if (opt.getPrezzo() != null) {
-                    totaleOptional += opt.getPrezzo();
+                    totaleOptional = totaleOptional.add(opt.getPrezzo());
                 }
             }
 
@@ -66,7 +67,7 @@ public class ConfigurazioneServiceImpl implements ConfigurazioneService {
         }
 
         // Prezzo totale = base + optional
-        Double prezzoTotale = prezzoBase + totaleOptional;
+        BigDecimal prezzoTotale = prezzoBase.add(totaleOptional);
         configurazione.setPrezzoTotale(prezzoTotale);
 
         // Data creazione
@@ -118,36 +119,36 @@ public class ConfigurazioneServiceImpl implements ConfigurazioneService {
             Veicolo veicolo = veicoloRepository.findById(dto.getVeicoloId())
                     .orElseThrow(() -> new EntityNotFoundException("Veicolo non trovato con id: " + dto.getVeicoloId()));
             configurazione.setVeicolo(veicolo);
-            configurazione.setPrezzoBase(veicolo.getPrezzoBase() != null ? veicolo.getPrezzoBase() : 0.0);
+            configurazione.setPrezzoBase(veicolo.getPrezzoBase() != null ? veicolo.getPrezzoBase() : BigDecimal.ZERO);
         }
 
         // Optional
         Set<OptionalAccessorio> opzionali = new HashSet<>();
-        Double totaleOptional = 0.0;
+        BigDecimal totaleOptional = BigDecimal.ZERO;
 
         if (dto.getOptionalIds() != null) {
             opzionali = new HashSet<>(optionalAccessorioRepository.findAllById(dto.getOptionalIds()));
             for (OptionalAccessorio opt : opzionali) {
                 if (opt.getPrezzo() != null) {
-                    totaleOptional += opt.getPrezzo();
+                    totaleOptional = totaleOptional.add(opt.getPrezzo());
                 }
             }
             configurazione.setOptional(opzionali);
         }
 
         // Prezzo base (se non è già settato, prendo da veicolo)
-        Double prezzoBase = configurazione.getPrezzoBase();
+        BigDecimal prezzoBase = configurazione.getPrezzoBase();
         if (prezzoBase == null) {
             if (configurazione.getVeicolo() != null && configurazione.getVeicolo().getPrezzoBase() != null) {
                 prezzoBase = configurazione.getVeicolo().getPrezzoBase();
             } else {
-                prezzoBase = 0.0;
+                prezzoBase = BigDecimal.ZERO;
             }
             configurazione.setPrezzoBase(prezzoBase);
         }
 
         // Prezzo totale
-        Double prezzoTotale = prezzoBase + totaleOptional;
+        BigDecimal prezzoTotale = prezzoBase.add(totaleOptional);
         configurazione.setPrezzoTotale(prezzoTotale);
 
         // Data + note

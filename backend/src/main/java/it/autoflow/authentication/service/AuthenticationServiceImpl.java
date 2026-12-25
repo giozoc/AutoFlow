@@ -1,6 +1,7 @@
 package it.autoflow.authentication.service;
 
 import it.autoflow.authentication.utils.PasswordHasher;
+import it.autoflow.authentication.utils.PasswordValida;
 import it.autoflow.authentication.utils.TokenStore;
 import it.autoflow.authentication.dto.*;
 import it.autoflow.user.entity.Cliente;
@@ -159,7 +160,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public boolean confirmPasswordReset(PasswordResetConfirmDTO dto) {
-        if (dto == null || dto.getToken() == null || !passwordAccettabile(dto.getNuovaPassword())) {
+        if (dto == null || dto.getToken() == null || !PasswordValida.Controllo.accettabile(dto.getNuovaPassword())) {
             return false;
         }
 
@@ -179,7 +180,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public boolean changePasswordAfterReset(PasswordFirstChangeDTO dto) {
-        if (dto == null || dto.getToken() == null || !passwordAccettabile(dto.getNuovaPassword())) {
+        if (dto == null || dto.getToken() == null || !PasswordValida.Controllo.accettabile(dto.getNuovaPassword())) {
             return false;
         }
 
@@ -188,12 +189,6 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 .filter(user -> user.isAttivo() && user.deveCambiarePassword())
                 .map(user -> aggiornaPassword(user, dto.getNuovaPassword()))
                 .orElse(false);
-    }
-
-    private static boolean passwordAccettabile(String password) {
-        // BCrypt considera al massimo 72 byte
-        return password != null && password.length() >= 8
-                && password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= 72;
     }
 
     private boolean aggiornaPassword(User user, String nuovaPassword) {

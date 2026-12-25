@@ -19,14 +19,17 @@ import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts.FontName;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Set;
 import java.awt.Color;
 
@@ -44,6 +47,14 @@ public class PdfDocumentServiceImpl implements PdfDocumentService {
     private final FatturaRepository fatturaRepository;
     private final DocumentoPDFRepository documentoPDFRepository;
     private final FileStorageService fileStorageService;
+
+    // Dati fittizi del cedente, letti da application.yml
+    @Value("${autoflow.cedente.denominazione}")
+    private String cedenteDenominazione;
+    @Value("${autoflow.cedente.sede}")
+    private String cedenteSede;
+    @Value("${autoflow.cedente.partita-iva}")
+    private String cedentePartitaIva;
 
     // -------------------------------------------------------------
     //  PROPOSTA → PDF
@@ -243,7 +254,7 @@ public class PdfDocumentServiceImpl implements PdfDocumentService {
                 float y = pageHeight - margin;
 
                 // ---------------------------------------------------------
-                // TITOLO: "FATTURA <numero>" + "AutoFlow"
+                // TITOLO, AVVERTENZA, CEDENTE E DATA DI EMISSIONE
                 // ---------------------------------------------------------
                 String numero = fattura.getNumeroFattura() != null ? fattura.getNumeroFattura() : "-";
                 String titolo = "FATTURA " + numero;
@@ -254,12 +265,23 @@ public class PdfDocumentServiceImpl implements PdfDocumentService {
                 cs.showText(titolo);
                 cs.endText();
 
-                y -= 20;
+                y -= 16;
 
                 cs.beginText();
-                cs.setFont(fontText, 12);
+                cs.setFont(fontTitle, 9);
                 cs.newLineAtOffset(margin, y);
-                cs.showText("AutoFlow");
+                cs.showText("Fattura simulata, priva di valore fiscale");
+                cs.setFont(fontText, 9);
+                cs.newLineAtOffset(0, -16);
+                cs.showText("Cedente: " + cedenteDenominazione);
+                cs.newLineAtOffset(0, -12);
+                cs.showText("Sede: " + cedenteSede);
+                cs.newLineAtOffset(0, -12);
+                cs.showText("Partita IVA: " + cedentePartitaIva);
+                cs.newLineAtOffset(0, -12);
+                cs.showText("Data di emissione: " + (fattura.getDataEmissione() != null
+                        ? fattura.getDataEmissione().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                        : "-"));
                 cs.endText();
 
                 // ---------------------------------------------------------
@@ -306,7 +328,7 @@ public class PdfDocumentServiceImpl implements PdfDocumentService {
                 // ---------------------------------------------------------
                 // TABELLA CENTRALE: DESCRIZIONE | PREZZO
                 // ---------------------------------------------------------
-                y -= 90; // un po' di spazio dopo il titolo
+                y -= 94; // un po' di spazio dopo il titolo
                 float tableStartY = y;
 
                 float colDescrWidth  = (pageWidth - 2 * margin) * 0.65f;
@@ -339,7 +361,7 @@ public class PdfDocumentServiceImpl implements PdfDocumentService {
 
                 // RIGA VEICOLO (se esiste configurazione/veicolo)
                 java.util.List<String> descs = new java.util.ArrayList<>();
-                java.util.List<Double> prezzi = new java.util.ArrayList<>();
+                java.util.List<BigDecimal> prezzi = new java.util.ArrayList<>();
 
                 if (configurazione != null) {
                     if (veicolo != null) {
@@ -355,20 +377,20 @@ public class PdfDocumentServiceImpl implements PdfDocumentService {
 
                         // riga 1: titolo veicolo + marca/modello (con prezzo)
                         descs.add(String.format("Veicolo: %s %s", marca, modello));
-                        prezzi.add(configurazione.getPrezzoBase() != null ? configurazione.getPrezzoBase() : 0d);
+                        prezzi.add(configurazione.getPrezzoBase() != null ? configurazione.getPrezzoBase() : BigDecimal.ZERO);
 
                         // riga 2: anno/targa/VIN (senza prezzo)
                         descs.add(String.format("Anno: %s, targa: %s, VIN: %s", anno, targa, vin));
-                        prezzi.add(0d);
+                        prezzi.add(BigDecimal.ZERO);
 
                         // riga 3: alimentazione/cambio/colore/km (senza prezzo)
                         descs.add(String.format("Alimentazione: %s, cambio: %s, colore: %s, km: %s",
                                 alim, cambio, colore, km));
-                        prezzi.add(0d);
+                        prezzi.add(BigDecimal.ZERO);
                     } else {
                         // fallback
                         descs.add("Veicolo configurato");
-                        prezzi.add(configurazione.getPrezzoBase() != null ? configurazione.getPrezzoBase() : 0d);
+                        prezzi.add(configurazione.getPrezzoBase() != null ? configurazione.getPrezzoBase() : BigDecimal.ZERO);
                     }
 
                     // OPTIONAL
@@ -380,7 +402,7 @@ public class PdfDocumentServiceImpl implements PdfDocumentService {
                                     ? "Optional: " + nomeOpt
                                     : "Optional: " + nomeOpt + " - " + descOpt;
 
-                            Double p = opt.getPrezzo() != null ? opt.getPrezzo() : 0d;
+                            BigDecimal p = opt.getPrezzo() != null ? opt.getPrezzo() : BigDecimal.ZERO;
                             descs.add(descFull);
                             prezzi.add(p);
                         }
@@ -390,15 +412,15 @@ public class PdfDocumentServiceImpl implements PdfDocumentService {
                 // se per qualche motivo non abbiamo niente, mettiamo una riga generica
                 if (descs.isEmpty()) {
                     descs.add("Prodotto/servizio");
-                    prezzi.add(fattura.getImportoTotale() != null ? fattura.getImportoTotale() : 0d);
+                    prezzi.add(fattura.getImportoTotale() != null ? fattura.getImportoTotale() : BigDecimal.ZERO);
                 }
 
                 // disegno le righe della tabella
-                double totaleCalcolato = 0d;
+                BigDecimal totaleCalcolato = BigDecimal.ZERO;
 
                 for (int i = 0; i < descs.size(); i++) {
                     String descr = descs.get(i);
-                    Double prezzo = prezzi.get(i) != null ? prezzi.get(i) : 0d;
+                    BigDecimal prezzo = prezzi.get(i) != null ? prezzi.get(i) : BigDecimal.ZERO;
 
                     // sfondo riga
                     cs.setNonStrokingColor(new Color(245, 245, 245));
@@ -415,8 +437,8 @@ public class PdfDocumentServiceImpl implements PdfDocumentService {
                     cs.endText();
 
                     // prezzo (solo se > 0)
-                    if (prezzo != null && prezzo > 0.0) {
-                        totaleCalcolato += prezzo;
+                    if (prezzo.signum() > 0) {
+                        totaleCalcolato = totaleCalcolato.add(prezzo);
 
                         cs.beginText();
                         cs.setFont(fontText, 9);
@@ -438,7 +460,7 @@ public class PdfDocumentServiceImpl implements PdfDocumentService {
                 // ---------------------------------------------------------
                 // IMPORTO TOTALE (alla fine della tabella)
                 // ---------------------------------------------------------
-                double totale = fattura.getImportoTotale() != null
+                BigDecimal totale = fattura.getImportoTotale() != null
                         ? fattura.getImportoTotale()
                         : totaleCalcolato;
 
@@ -471,7 +493,7 @@ public class PdfDocumentServiceImpl implements PdfDocumentService {
         }
     }
 
-    private String formatEuro(NumberFormat currency, double value) {
+    private String formatEuro(NumberFormat currency, BigDecimal value) {
         String s = currency.format(value); // es: "24.999,99 €" o "24.999,99 €"
         s = s.replace('\u00A0', ' ').trim(); // rimuove eventuale NBSP
         if (s.endsWith("€")) {

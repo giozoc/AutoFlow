@@ -1,5 +1,6 @@
 package it.autoflow.invoice.service;
 
+import java.math.BigDecimal;
 import it.autoflow.commons.entity.DocumentoPDF;
 import it.autoflow.commons.repository.DocumentoPDFRepository;
 import it.autoflow.commons.service.PdfDocumentService;
@@ -72,7 +73,7 @@ class FatturaServiceIT {
         Veicolo v = new Veicolo();
         v.setMarca("Fiat");
         v.setModello("Panda");
-        v.setPrezzoBase(15000.0);
+        v.setPrezzoBase(new BigDecimal("15000.00"));
         v.setStato(StatoVeicolo.DISPONIBILE);
         v.setVisibileAlPubblico(true);
         v = veicoloRepository.save(v);
@@ -80,8 +81,8 @@ class FatturaServiceIT {
         Configurazione conf = new Configurazione();
         conf.setCliente(cliente);
         conf.setVeicolo(v);
-        conf.setPrezzoBase(15000.0);
-        conf.setPrezzoTotale(16000.0);
+        conf.setPrezzoBase(new BigDecimal("15000.00"));
+        conf.setPrezzoTotale(new BigDecimal("16000.00"));
         conf.setDataCreazione(LocalDateTime.now());
         conf.setUltimaModifica(LocalDateTime.now());
         return configurazioneRepository.save(conf);
@@ -114,7 +115,7 @@ class FatturaServiceIT {
         Proposta p = new Proposta();
         p.setCliente(cliente);
         p.setConfigurazione(conf);
-        p.setPrezzoProposta(25_000.0);
+        p.setPrezzoProposta(new BigDecimal("25000.00"));
         p.setStato(StatoProposta.COMPLETATA);
         p.setDataCreazione(LocalDateTime.now());
         p = propostaRepository.save(p);
@@ -142,7 +143,7 @@ class FatturaServiceIT {
         assertTrue(result.getNumeroFattura().startsWith(prefix));
         assertEquals(cliente.getId(), result.getClienteId());
         assertEquals(p.getId(), result.getPropostaId());
-        assertEquals(25_000.0, result.getImportoTotale());
+        assertEquals(0, new BigDecimal("25000").compareTo(result.getImportoTotale()));
 
         assertNotNull(result.getDocumentoPdfId());
         assertTrue(result.getDocumentoPdfId() > 0);
@@ -198,7 +199,7 @@ class FatturaServiceIT {
         Proposta p = new Proposta();
         p.setCliente(cliente);
         p.setConfigurazione(conf);
-        p.setPrezzoProposta(20_000.0);
+        p.setPrezzoProposta(new BigDecimal("20000.00"));
         p.setStato(StatoProposta.BOZZA);   // 👈 non COMPLETATA
         p.setDataCreazione(LocalDateTime.now());
         p = propostaRepository.save(p);
@@ -240,7 +241,7 @@ class FatturaServiceIT {
         Proposta p = new Proposta();
         p.setCliente(cliente);
         p.setConfigurazione(conf);
-        p.setPrezzoProposta(30_000.0);
+        p.setPrezzoProposta(new BigDecimal("30000.00"));
         p.setStato(StatoProposta.COMPLETATA);
         p.setDataCreazione(LocalDateTime.now());
         p = propostaRepository.save(p);

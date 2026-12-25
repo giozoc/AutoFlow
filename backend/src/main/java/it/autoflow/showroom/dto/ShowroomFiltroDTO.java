@@ -1,5 +1,6 @@
 package it.autoflow.showroom.dto;
 
+import java.math.BigDecimal;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Data;
 
@@ -10,8 +11,8 @@ public class ShowroomFiltroDTO {
     private String modello;
 
     @PositiveOrZero(message = "Il prezzo minimo non può essere negativo.")
-    private Double prezzoMin;
+    private BigDecimal prezzoMin;
 
     @PositiveOrZero(message = "Il prezzo massimo non può essere negativo.")
-    private Double prezzoMax;
+    private BigDecimal prezzoMax;
 }

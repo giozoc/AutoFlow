@@ -1,5 +1,6 @@
 package it.autoflow.invoice.controller;
 
+import java.math.BigDecimal;
 import it.autoflow.commons.entity.DocumentoPDF;
 import it.autoflow.commons.repository.DocumentoPDFRepository;
 import it.autoflow.commons.service.FileStorageService;
@@ -89,7 +90,7 @@ class FatturaControllerIT {
         Veicolo v = new Veicolo();
         v.setMarca("Fiat");
         v.setModello("Panda");
-        v.setPrezzoBase(15000.0);
+        v.setPrezzoBase(new BigDecimal("15000.00"));
         v.setStato(StatoVeicolo.DISPONIBILE);
         v.setVisibileAlPubblico(true);
         v = veicoloRepository.save(v);
@@ -97,8 +98,8 @@ class FatturaControllerIT {
         Configurazione conf = new Configurazione();
         conf.setCliente(cliente);
         conf.setVeicolo(v);
-        conf.setPrezzoBase(15000.0);
-        conf.setPrezzoTotale(16000.0);
+        conf.setPrezzoBase(new BigDecimal("15000.00"));
+        conf.setPrezzoTotale(new BigDecimal("16000.00"));
         conf.setDataCreazione(LocalDateTime.now());
         conf.setUltimaModifica(LocalDateTime.now());
         return configurazioneRepository.save(conf);
@@ -126,7 +127,7 @@ class FatturaControllerIT {
         Proposta p = new Proposta();
         p.setCliente(cliente);
         p.setConfigurazione(conf);
-        p.setPrezzoProposta(25_000.0);
+        p.setPrezzoProposta(new BigDecimal("25000.00"));
         p.setStato(StatoProposta.COMPLETATA);
         p.setDataCreazione(LocalDateTime.now());
         p = propostaRepository.save(p);

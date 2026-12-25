@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { messaggioErrore } from '../../services/errorMessage'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 
 import {
@@ -82,7 +83,7 @@ const ClientPropostaDetailPage: React.FC = () => {
             setInfo('Proposta confermata. Lo stato è ora COMPLETATA.')
         } catch (e) {
             console.error(e)
-            setError('Errore durante la conferma della proposta.')
+            setError(messaggioErrore(e, 'Errore durante la conferma della proposta.'))
         } finally {
             setSaving(false)
         }
@@ -99,7 +100,7 @@ const ClientPropostaDetailPage: React.FC = () => {
             setInfo('Proposta rifiutata.')
         } catch (e) {
             console.error(e)
-            setError('Errore durante il rifiuto della proposta.')
+            setError(messaggioErrore(e, 'Errore durante il rifiuto della proposta.'))
         } finally {
             setSaving(false)
         }
@@ -317,9 +318,9 @@ const ClientPropostaDetailPage: React.FC = () => {
                                         Chilometraggio:
                                     </span>{' '}
                                     <span className="prop-value-inline">
-                                        {veicolo.chilometraggio.toLocaleString(
+                                        {veicolo.chilometraggio?.toLocaleString(
                                             'it-IT',
-                                        )}{' '}
+                                        ) ?? 'n.d.'}{' '}
                                         km
                                     </span>
                                 </p>

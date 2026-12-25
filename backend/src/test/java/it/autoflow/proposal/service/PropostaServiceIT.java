@@ -1,5 +1,6 @@
 package it.autoflow.proposal.service;
 
+import java.math.BigDecimal;
 import it.autoflow.configuration.entity.Configurazione;
 import it.autoflow.configuration.repository.ConfigurazioneRepository;
 import it.autoflow.proposal.dto.PropostaDTO;
@@ -90,7 +91,7 @@ class PropostaServiceIT {
         Veicolo v = new Veicolo();
         v.setMarca("Fiat");
         v.setModello("Panda");
-        v.setPrezzoBase(15000.0);
+        v.setPrezzoBase(new BigDecimal("15000.00"));
         v.setStato(StatoVeicolo.DISPONIBILE);
         v.setVisibileAlPubblico(true);
         v = veicoloRepository.save(v);
@@ -99,8 +100,8 @@ class PropostaServiceIT {
         Configurazione conf = new Configurazione();
         conf.setCliente(cliente);
         conf.setVeicolo(v);
-        conf.setPrezzoBase(15000.0);
-        conf.setPrezzoTotale(17000.0);
+        conf.setPrezzoBase(new BigDecimal("15000.00"));
+        conf.setPrezzoTotale(new BigDecimal("17000.00"));
         conf.setNote("Config base");
         conf.setDataCreazione(LocalDateTime.now());
         conf.setUltimaModifica(LocalDateTime.now());
@@ -111,7 +112,7 @@ class PropostaServiceIT {
         dto.setClienteId(cliente.getId());
         dto.setAddettoVenditeId(addetto.getId());
         dto.setConfigurazioneId(conf.getId());
-        dto.setPrezzoProposta(17000.0);
+        dto.setPrezzoProposta(new BigDecimal("17000.00"));
         dto.setStato(StatoProposta.BOZZA);
         LocalDateTime creazione = LocalDateTime.of(2025, 1, 10, 10, 0);
         LocalDateTime scadenza = LocalDateTime.of(2025, 2, 10, 10, 0);
@@ -128,7 +129,7 @@ class PropostaServiceIT {
         assertEquals(cliente.getId(), result.getClienteId());
         assertEquals(addetto.getId(), result.getAddettoVenditeId());
         assertEquals(conf.getId(), result.getConfigurazioneId());
-        assertEquals(17000.0, result.getPrezzoProposta());
+        assertEquals(0, new BigDecimal("17000").compareTo(result.getPrezzoProposta()));
         assertEquals(StatoProposta.BOZZA, result.getStato());
         assertEquals(creazione, result.getDataCreazione());
         assertEquals(scadenza, result.getDataScadenza());
@@ -152,7 +153,7 @@ class PropostaServiceIT {
         PropostaDTO dto = new PropostaDTO();
         dto.setClienteId(999L);
         dto.setConfigurazioneId(1L);
-        dto.setPrezzoProposta(20000.0);
+        dto.setPrezzoProposta(new BigDecimal("20000.00"));
         dto.setStato(StatoProposta.BOZZA);
 
         EntityNotFoundException ex = assertThrows(
@@ -195,7 +196,7 @@ class PropostaServiceIT {
         Veicolo v = new Veicolo();
         v.setMarca("Fiat");
         v.setModello("500");
-        v.setPrezzoBase(18000.0);
+        v.setPrezzoBase(new BigDecimal("18000.00"));
         v.setStato(StatoVeicolo.DISPONIBILE);
         v.setVisibileAlPubblico(true);
         v = veicoloRepository.save(v);
@@ -204,8 +205,8 @@ class PropostaServiceIT {
         Configurazione confB = new Configurazione();
         confB.setCliente(clienteB);
         confB.setVeicolo(v);
-        confB.setPrezzoBase(18000.0);
-        confB.setPrezzoTotale(19000.0);
+        confB.setPrezzoBase(new BigDecimal("18000.00"));
+        confB.setPrezzoTotale(new BigDecimal("19000.00"));
         confB.setDataCreazione(LocalDateTime.now());
         confB.setUltimaModifica(LocalDateTime.now());
         confB = configurazioneRepository.save(confB);
@@ -213,7 +214,7 @@ class PropostaServiceIT {
         PropostaDTO dto = new PropostaDTO();
         dto.setClienteId(clienteA.getId());
         dto.setConfigurazioneId(confB.getId());
-        dto.setPrezzoProposta(19000.0);
+        dto.setPrezzoProposta(new BigDecimal("19000.00"));
         dto.setStato(StatoProposta.BOZZA);
 
         IllegalArgumentException ex = assertThrows(
@@ -245,7 +246,7 @@ class PropostaServiceIT {
         Veicolo v = new Veicolo();
         v.setMarca("Fiat");
         v.setModello("Tipo");
-        v.setPrezzoBase(20000.0);
+        v.setPrezzoBase(new BigDecimal("20000.00"));
         v.setStato(StatoVeicolo.VENDUTO); // non disponibile
         v.setVisibileAlPubblico(true);
         v = veicoloRepository.save(v);
@@ -253,8 +254,8 @@ class PropostaServiceIT {
         Configurazione conf = new Configurazione();
         conf.setCliente(cliente);
         conf.setVeicolo(v);
-        conf.setPrezzoBase(20000.0);
-        conf.setPrezzoTotale(21000.0);
+        conf.setPrezzoBase(new BigDecimal("20000.00"));
+        conf.setPrezzoTotale(new BigDecimal("21000.00"));
         conf.setDataCreazione(LocalDateTime.now());
         conf.setUltimaModifica(LocalDateTime.now());
         conf = configurazioneRepository.save(conf);
@@ -262,7 +263,7 @@ class PropostaServiceIT {
         PropostaDTO dto = new PropostaDTO();
         dto.setClienteId(cliente.getId());
         dto.setConfigurazioneId(conf.getId());
-        dto.setPrezzoProposta(21000.0);
+        dto.setPrezzoProposta(new BigDecimal("21000.00"));
         dto.setStato(StatoProposta.BOZZA);
 
         IllegalStateException ex = assertThrows(
@@ -307,7 +308,7 @@ class PropostaServiceIT {
         Veicolo v = new Veicolo();
         v.setMarca("Fiat");
         v.setModello("Panda");
-        v.setPrezzoBase(15000.0);
+        v.setPrezzoBase(new BigDecimal("15000.00"));
         v.setStato(StatoVeicolo.DISPONIBILE);
         v.setVisibileAlPubblico(true);
         v = veicoloRepository.save(v);
@@ -315,8 +316,8 @@ class PropostaServiceIT {
         Configurazione conf = new Configurazione();
         conf.setCliente(cliente);
         conf.setVeicolo(v);
-        conf.setPrezzoBase(15000.0);
-        conf.setPrezzoTotale(16000.0);
+        conf.setPrezzoBase(new BigDecimal("15000.00"));
+        conf.setPrezzoTotale(new BigDecimal("16000.00"));
         conf.setDataCreazione(LocalDateTime.now());
         conf.setUltimaModifica(LocalDateTime.now());
         conf = configurazioneRepository.save(conf);
@@ -325,7 +326,7 @@ class PropostaServiceIT {
         dto.setClienteId(cliente.getId());
         dto.setAddettoVenditeId(addetto.getId());
         dto.setConfigurazioneId(conf.getId());
-        dto.setPrezzoProposta(16000.0);
+        dto.setPrezzoProposta(new BigDecimal("16000.00"));
         dto.setStato(StatoProposta.BOZZA);
 
         IllegalStateException ex = assertThrows(

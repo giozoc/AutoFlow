@@ -225,40 +225,29 @@ class AuthenticationServiceImplTest {
     }
 
     // ============================================================
-    // TC1_11 e TC1_12 - validazione formale password (frontend)
+    // TC1_11 e TC1_12 - validazione formale della password (backend)
     // ============================================================
 
-    /**
-     * TC1_11 – Password non conforme (mancano alcuni tipi di caratteri).
-     *
-     * Nel TCS questo caso prevede il messaggio:
-     * "Password non conforme."
-     *
-     * Questa validazione viene effettuata a livello di frontend (TypeScript/React)
-     * prima di inviare la richiesta al backend, quindi non è gestita da
-     * AuthenticationServiceImpl. Per questo motivo il test viene marcato come
-     * @Disabled nel backend e coperto nei test di sistema (Selenium).
-     */
-    @org.junit.jupiter.api.Disabled("TC1_11: validazione password gestita lato frontend e testata con Selenium, non dal service backend.")
+    /** TC1_11 – Password non conforme: oltre i 72 byte considerati da BCrypt, anche con caratteri accentati. */
     @Test
-    void tc1_11_passwordNonConforme_gestitaDalFrontend() {
-        // la logica è sul frontend; qui non c'è comportamento specifico da verificare
+    void tc1_11_passwordNonConforme_rifiutata() {
+        assertTrue(passwordRifiutata("a".repeat(73)));
+        assertTrue(passwordRifiutata("è".repeat(37)));
+        assertFalse(passwordRifiutata("a".repeat(72)));
     }
 
-    /**
-     * TC1_12 – Password troppo corta (lunghezza < 8 caratteri).
-     *
-     * Nel TCS questo caso prevede il messaggio:
-     * "Minimo 8 caratteri."
-     *
-     * Anche questa validazione è prevista lato frontend; il backend riceve richieste
-     * solo dopo il controllo di lunghezza. Di conseguenza, nel backend non c'è
-     * una logica distinta per questo caso: viene coperto dai test di sistema.
-     */
-    @org.junit.jupiter.api.Disabled("TC1_12: controllo lunghezza minima password gestito lato frontend e testato con Selenium.")
+    /** TC1_12 – Password più corta di 8 caratteri. */
     @Test
-    void tc1_12_passwordTroppoCorta_gestitaDalFrontend() {
-        // idem come sopra: nessun comportamento specifico a livello di service
+    void tc1_12_passwordTroppoCorta_rifiutata() {
+        assertTrue(passwordRifiutata("Abc123!"));
+        assertFalse(passwordRifiutata("Abc1234!"));
+    }
+
+    private static boolean passwordRifiutata(String password) {
+        try (var factory = jakarta.validation.Validation.buildDefaultValidatorFactory()) {
+            return !factory.getValidator()
+                    .validateValue(RegisterClienteDTO.class, "password", password).isEmpty();
+        }
     }
 
     //TC3

@@ -10,6 +10,7 @@ import {
     duplicateVeicolo,
     cambiaStatoVeicolo,
 } from '../../services/vehicleService'
+import { messaggioErrore } from '../../services/errorMessage'
 import { getAuthState, logout } from '../../services/authService'
 
 import '../../styles/adminveicoli.css'
@@ -31,12 +32,12 @@ function emptyVeicolo(): VeicoloDTO {
     }
 }
 
-const stati: StatoVeicolo[] = [
-    'DISPONIBILE',
-    'OPZIONATO',
-    'VENDUTO',
-    'NON_VISIBILE',
-]
+// OPZIONATO e VENDUTO cambiano solo tramite la proposta
+const statiManuali: StatoVeicolo[] = ['DISPONIBILE', 'NON_VISIBILE']
+
+function statiSelezionabili(attuale: StatoVeicolo): StatoVeicolo[] {
+    return statiManuali.includes(attuale) ? statiManuali : [attuale]
+}
 
 const VehicleListPage: React.FC = () => {
     const [veicoli, setVeicoli] = useState<VeicoloDTO[]>([])
@@ -120,9 +121,12 @@ const VehicleListPage: React.FC = () => {
         } catch (err) {
             console.error(err)
             setError(
-                editingId != null
-                    ? "Errore nell'aggiornamento del veicolo."
-                    : 'Errore nella creazione del veicolo.',
+                messaggioErrore(
+                    err,
+                    editingId != null
+                        ? "Errore nell'aggiornamento del veicolo."
+                        : 'Errore nella creazione del veicolo.',
+                ),
             )
         } finally {
             setSaving(false)
@@ -168,7 +172,7 @@ const VehicleListPage: React.FC = () => {
             )
         } catch (err) {
             console.error(err)
-            alert('Errore durante il cambio di stato')
+            alert(messaggioErrore(err, 'Errore durante il cambio di stato'))
         }
     }
 
@@ -479,7 +483,7 @@ const VehicleListPage: React.FC = () => {
                                     onChange={handleChange}
                                     className="adminveh-input adminveh-select"
                                 >
-                                    {stati.map((s) => (
+                                    {statiSelezionabili(form.stato).map((s) => (
                                         <option key={s} value={s}>
                                             {s}
                                         </option>
@@ -579,7 +583,7 @@ const VehicleListPage: React.FC = () => {
                                                         )
                                                     }
                                                 >
-                                                    {stati.map((s) => (
+                                                    {statiSelezionabili(v.stato).map((s) => (
                                                         <option
                                                             key={s}
                                                             value={s}

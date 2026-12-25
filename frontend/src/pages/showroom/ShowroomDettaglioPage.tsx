@@ -52,7 +52,7 @@ const ShowroomDettaglioPage: React.FC = () => {
                         {veicolo.marca} {veicolo.modello} ({veicolo.anno})
                     </h1>
                     <p>Prezzo base: {veicolo.prezzoBase.toLocaleString('it-IT')} €</p>
-                    <p>Chilometraggio: {veicolo.chilometraggio.toLocaleString('it-IT')} km</p>
+                    <p>Chilometraggio: {veicolo.chilometraggio?.toLocaleString('it-IT') ?? 'n.d.'} km</p>
                     <p>Alimentazione: {veicolo.alimentazione}</p>
                     <p>Cambio: {veicolo.cambio}</p>
                     <p>Colore esterno: {veicolo.coloreEsterno}</p>

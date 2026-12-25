@@ -10,6 +10,7 @@ import {
     resetStaffPassword,
     updateStaff,
 } from '../../services/staffService'
+import { messaggioErrore } from '../../services/errorMessage'
 import { getAuthState, logout } from '../../services/authService'
 
 import '../../styles/adminstaff.css'
@@ -94,9 +95,12 @@ const StaffListPage: React.FC = () => {
         } catch (err) {
             console.error(err)
             setError(
-                editingId != null
-                    ? "Errore nell'aggiornamento dell'addetto."
-                    : "Errore nella creazione dell'addetto.",
+                messaggioErrore(
+                    err,
+                    editingId != null
+                        ? "Errore nell'aggiornamento dell'addetto."
+                        : "Errore nella creazione dell'addetto.",
+                ),
             )
         } finally {
             setSaving(false)

@@ -1,5 +1,7 @@
 package it.autoflow.user.controller;
 
+import java.util.Map;
+import org.springframework.http.HttpStatus;
 import it.autoflow.security.UtenteCorrente;
 import it.autoflow.configuration.entity.Configurazione;
 import it.autoflow.invoice.entity.Fattura;
@@ -46,6 +48,13 @@ public class ClienteController {
         utenteCorrente.verificaAccessoCliente(id);
         Cliente updated = clienteService.update(id, toEntity(dto));
         return toDto(updated);
+    }
+
+    /** Messaggi di validazione del profilo, mostrati dal frontend. */
+    @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> profiloNonValido(RuntimeException e) {
+        return Map.of("message", String.valueOf(e.getMessage()));
     }
 
     @DeleteMapping("/{id}")

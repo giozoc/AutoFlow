@@ -1,5 +1,6 @@
 package it.autoflow.proposal.service;
 
+import java.math.BigDecimal;
 import it.autoflow.configuration.entity.Configurazione;
 import it.autoflow.configuration.repository.ConfigurazioneRepository;
 import it.autoflow.proposal.dto.PropostaDTO;
@@ -151,7 +152,7 @@ public class PropostaServiceImpl implements PropostaService {
             throw new IllegalArgumentException("Cliente e configurazione della proposta non sono modificabili");
         }
         if (proposta.getStato() == StatoProposta.COMPLETATA
-                && diverso(dto.getPrezzoProposta(), proposta.getPrezzoProposta())) {
+                && prezzoDiverso(dto.getPrezzoProposta(), proposta.getPrezzoProposta())) {
             throw new IllegalStateException("Il prezzo di una proposta completata non è modificabile");
         }
 
@@ -238,6 +239,11 @@ public class PropostaServiceImpl implements PropostaService {
         if (veicolo.getStato() == StatoVeicolo.OPZIONATO) {
             veicolo.setStato(StatoVeicolo.DISPONIBILE);
         }
+    }
+
+    /** compareTo e non equals: 100.0 e 100.00 sono lo stesso prezzo. */
+    private static boolean prezzoDiverso(BigDecimal ricevuto, BigDecimal attuale) {
+        return ricevuto != null && (attuale == null || ricevuto.compareTo(attuale) != 0);
     }
 
     private static boolean diverso(Object ricevuto, Object attuale) {

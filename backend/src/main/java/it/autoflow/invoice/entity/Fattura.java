@@ -1,5 +1,6 @@
 package it.autoflow.invoice.entity;
 
+import java.math.BigDecimal;
 import it.autoflow.commons.entity.DocumentoPDF;
 import it.autoflow.proposal.entity.Proposta;
 import it.autoflow.user.entity.Cliente;
@@ -30,8 +31,8 @@ public class Fattura {
     @OneToOne(optional = false)
     private Proposta proposta;
 
-    @Column(nullable = false)
-    private Double importoTotale;
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal importoTotale;
 
     private LocalDate dataPagamento;
 

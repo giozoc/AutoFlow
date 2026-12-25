@@ -6,6 +6,7 @@ import it.autoflow.user.dto.AddettoVenditeDTO;
 import it.autoflow.user.entity.AddettoVendite;
 import it.autoflow.user.entity.Ruolo;
 import it.autoflow.user.service.AddettoVenditeService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,13 +35,13 @@ public class AddettoVenditeController {
     }
 
     @PostMapping
-    public AddettoVenditeDTO create(@RequestBody AddettoVenditeDTO dto) {
+    public AddettoVenditeDTO create(@Valid @RequestBody AddettoVenditeDTO dto) {
         AddettoVendite saved = addettoVenditeService.create(toEntity(dto));
         return toDto(saved);
     }
 
     @PutMapping("/{id}")
-    public AddettoVenditeDTO update(@PathVariable Long id, @RequestBody AddettoVenditeDTO dto) {
+    public AddettoVenditeDTO update(@PathVariable Long id, @Valid @RequestBody AddettoVenditeDTO dto) {
         AddettoVendite dati = toEntity(dto);
         if (!utenteCorrente.isAmministratore()) {
             // Un addetto può modificare solo il proprio profilo, non ruolo, stato o password

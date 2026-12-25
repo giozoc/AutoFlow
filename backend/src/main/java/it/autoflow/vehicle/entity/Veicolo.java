@@ -1,5 +1,6 @@
 package it.autoflow.vehicle.entity;
 
+import java.math.BigDecimal;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,6 +16,11 @@ public class Veicolo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** Blocco ottimistico: due transazioni non possono modificare lo stesso veicolo senza accorgersene. */
+    @Version
+    @Column(nullable = false)
+    private Long versione;
+
     @Column(nullable = false)
     private String marca;
 
@@ -29,8 +35,8 @@ public class Veicolo {
     @Column(unique = true)
     private String vin;  // telaio
 
-    @Column(nullable = false)
-    private Double prezzoBase;
+    @Column(precision = 12, scale = 2, nullable = false)
+    private BigDecimal prezzoBase;
 
     private Integer chilometraggio;      // per usato
 

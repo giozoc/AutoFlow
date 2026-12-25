@@ -1,5 +1,6 @@
 // src/pages/configuration/ConfigurazioneRiepilogoPage.tsx
 import { useEffect, useState } from 'react'
+import { messaggioErrore } from '../../services/errorMessage'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getConfigurazioneById } from '../../services/configurationService'
 import {
@@ -142,7 +143,7 @@ const ConfigurazioneRiepilogoPage: React.FC = () => {
             }
         } catch (e) {
             console.error(e)
-            setError('Errore durante la creazione della proposta.')
+            setError(messaggioErrore(e, 'Errore durante la creazione della proposta.'))
         } finally {
             setSaving(false)
         }

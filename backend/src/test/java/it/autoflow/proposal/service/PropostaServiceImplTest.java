@@ -1,5 +1,6 @@
 package it.autoflow.proposal.service;
 
+import java.math.BigDecimal;
 import it.autoflow.configuration.entity.Configurazione;
 import it.autoflow.configuration.repository.ConfigurazioneRepository;
 import it.autoflow.proposal.dto.PropostaDTO;
@@ -80,7 +81,7 @@ class PropostaServiceImplTest {
         dto.setClienteId(1L);
         dto.setAddettoVenditeId(2L);
         dto.setConfigurazioneId(3L);
-        dto.setPrezzoProposta(25000.0);
+        dto.setPrezzoProposta(new BigDecimal("25000.00"));
         dto.setStato(StatoProposta.BOZZA);
         LocalDateTime creazione = LocalDateTime.of(2025, 1, 10, 10, 0);
         LocalDateTime scadenza = LocalDateTime.of(2025, 2, 10, 10, 0);
@@ -107,7 +108,7 @@ class PropostaServiceImplTest {
         assertEquals(1L, result.getClienteId());
         assertEquals(2L, result.getAddettoVenditeId());
         assertEquals(3L, result.getConfigurazioneId());
-        assertEquals(25000.0, result.getPrezzoProposta());
+        assertEquals(0, new BigDecimal("25000").compareTo(result.getPrezzoProposta()));
         assertEquals(StatoProposta.BOZZA, result.getStato());
         assertEquals(creazione, result.getDataCreazione());
         assertEquals(scadenza, result.getDataScadenza());
@@ -129,7 +130,7 @@ class PropostaServiceImplTest {
         PropostaDTO dto = new PropostaDTO();
         dto.setClienteId(999L);
         dto.setConfigurazioneId(3L);
-        dto.setPrezzoProposta(20000.0);
+        dto.setPrezzoProposta(new BigDecimal("20000.00"));
         dto.setStato(StatoProposta.BOZZA);
 
         when(clienteRepository.findById(999L)).thenReturn(Optional.empty());
@@ -147,7 +148,7 @@ class PropostaServiceImplTest {
         PropostaDTO dto = new PropostaDTO();
         dto.setClienteId(1L);
         dto.setConfigurazioneId(3L);
-        dto.setPrezzoProposta(21000.0);
+        dto.setPrezzoProposta(new BigDecimal("21000.00"));
         dto.setStato(StatoProposta.BOZZA);
 
         // cliente esiste
@@ -176,7 +177,7 @@ class PropostaServiceImplTest {
         PropostaDTO dto = new PropostaDTO();
         dto.setClienteId(1L);
         dto.setConfigurazioneId(3L);
-        dto.setPrezzoProposta(22000.0);
+        dto.setPrezzoProposta(new BigDecimal("22000.00"));
         dto.setStato(StatoProposta.BOZZA);
 
         when(clienteRepository.findById(1L)).thenReturn(Optional.of(cliente));
@@ -207,7 +208,7 @@ class PropostaServiceImplTest {
         dto.setClienteId(1L);
         dto.setAddettoVenditeId(2L);  // viene passato un addetto
         dto.setConfigurazioneId(3L);
-        dto.setPrezzoProposta(23000.0);
+        dto.setPrezzoProposta(new BigDecimal("23000.00"));
         dto.setStato(StatoProposta.BOZZA);
 
         when(clienteRepository.findById(1L)).thenReturn(Optional.of(cliente));

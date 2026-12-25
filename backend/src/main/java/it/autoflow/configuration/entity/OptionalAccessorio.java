@@ -1,5 +1,6 @@
 package it.autoflow.configuration.entity;
 
+import java.math.BigDecimal;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,6 +23,6 @@ public class OptionalAccessorio {
 
     private String descrizione;
 
-    @Column(nullable = false)
-    private Double prezzo;
+    @Column(precision = 12, scale = 2, nullable = false)
+    private BigDecimal prezzo;
 }

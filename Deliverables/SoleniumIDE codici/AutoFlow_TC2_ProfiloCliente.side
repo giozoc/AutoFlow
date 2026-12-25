@@ -35,6 +35,13 @@
       "targets": [],
       "value": ""
     }, {
+      "id": "ffd7d401-8aa7-4b76-aab0-da2f1a232da0",
+      "comment": "",
+      "command": "waitForElementNotPresent",
+      "target": "css=[data-test=\"login-submit\"]",
+      "targets": [],
+      "value": "5000"
+    }, {
       "id": "tc2_01_cmd_5",
       "comment": "",
       "command": "open",
@@ -102,6 +109,13 @@
       "targets": [],
       "value": ""
     }, {
+      "id": "b9c77665-5a7a-4976-84ad-15178ebb70df",
+      "comment": "",
+      "command": "waitForElementNotPresent",
+      "target": "css=[data-test=\"login-submit\"]",
+      "targets": [],
+      "value": "5000"
+    }, {
       "id": "tc2_02_cmd_5",
       "comment": "",
       "command": "open",
@@ -161,6 +175,13 @@
       "target": "css=[data-test=\"login-submit\"]",
       "targets": [],
       "value": ""
+    }, {
+      "id": "89b3aba8-ad8e-43fc-af8f-8698138a2e3f",
+      "comment": "",
+      "command": "waitForElementNotPresent",
+      "target": "css=[data-test=\"login-submit\"]",
+      "targets": [],
+      "value": "5000"
     }, {
       "id": "tc2_03_cmd_5",
       "comment": "",
@@ -222,6 +243,13 @@
       "targets": [],
       "value": ""
     }, {
+      "id": "cce417e3-1bd5-4742-a424-f91b2e4eb81f",
+      "comment": "",
+      "command": "waitForElementNotPresent",
+      "target": "css=[data-test=\"login-submit\"]",
+      "targets": [],
+      "value": "5000"
+    }, {
       "id": "tc2_04_cmd_5",
       "comment": "",
       "command": "open",
@@ -281,6 +309,13 @@
       "target": "css=[data-test=\"login-submit\"]",
       "targets": [],
       "value": ""
+    }, {
+      "id": "c184ca9f-e22a-499c-a960-df5bbfb35999",
+      "comment": "",
+      "command": "waitForElementNotPresent",
+      "target": "css=[data-test=\"login-submit\"]",
+      "targets": [],
+      "value": "5000"
     }, {
       "id": "tc2_05_cmd_5",
       "comment": "",
@@ -342,6 +377,13 @@
       "targets": [],
       "value": ""
     }, {
+      "id": "21d184a6-7f28-47f6-aff4-ad6d8ffbce54",
+      "comment": "",
+      "command": "waitForElementNotPresent",
+      "target": "css=[data-test=\"login-submit\"]",
+      "targets": [],
+      "value": "5000"
+    }, {
       "id": "tc2_06_cmd_5",
       "comment": "",
       "command": "open",
@@ -401,6 +443,13 @@
       "target": "css=[data-test=\"login-submit\"]",
       "targets": [],
       "value": ""
+    }, {
+      "id": "8119c58f-5c63-4ce8-a13c-7869c4e75e5e",
+      "comment": "",
+      "command": "waitForElementNotPresent",
+      "target": "css=[data-test=\"login-submit\"]",
+      "targets": [],
+      "value": "5000"
     }, {
       "id": "tc2_07_cmd_5",
       "comment": "",
@@ -462,6 +511,13 @@
       "targets": [],
       "value": ""
     }, {
+      "id": "74f05b1a-f440-4983-bb51-3470e2e52e4a",
+      "comment": "",
+      "command": "waitForElementNotPresent",
+      "target": "css=[data-test=\"login-submit\"]",
+      "targets": [],
+      "value": "5000"
+    }, {
       "id": "tc2_08_cmd_5",
       "comment": "",
       "command": "open",
@@ -522,6 +578,13 @@
       "targets": [],
       "value": ""
     }, {
+      "id": "6a5f34e5-a81b-447f-be9b-22d1960914c5",
+      "comment": "",
+      "command": "waitForElementNotPresent",
+      "target": "css=[data-test=\"login-submit\"]",
+      "targets": [],
+      "value": "5000"
+    }, {
       "id": "tc2_09_cmd_5",
       "comment": "",
       "command": "open",
@@ -552,91 +615,63 @@
     }]
   }, {
     "id": "TC2_10",
-    "name": "TC2_10_account_disattivato_mostra_account_disattivato",
+    "name": "TC2_10_account_disattivato_non_accede_al_profilo",
     "commands": [{
-      "id": "tc2_10_cmd_1",
+      "id": "2dd8fff1-cb32-48f4-9934-3f05938ea666",
       "comment": "",
       "command": "open",
       "target": "/login",
       "targets": [],
       "value": ""
     }, {
-      "id": "tc2_10_cmd_2",
+      "id": "cdd377bc-8d75-46bc-8db9-8d936bd9accf",
       "comment": "",
       "command": "type",
       "target": "css=[data-test=\"login-email\"]",
       "targets": [],
       "value": "chiara.nonattiva@example.com"
     }, {
-      "id": "tc2_10_cmd_3",
+      "id": "7cbffba5-40eb-4e37-9823-a42d015cc459",
       "comment": "",
       "command": "type",
       "target": "css=[data-test=\"login-password\"]",
       "targets": [],
       "value": "Cliente123!"
     }, {
-      "id": "tc2_10_cmd_4",
+      "id": "621ffedb-fdc8-4ccc-9ef6-e7f1853c4df7",
       "comment": "",
       "command": "click",
       "target": "css=[data-test=\"login-submit\"]",
       "targets": [],
       "value": ""
     }, {
-      "id": "tc2_10_cmd_5",
+      "id": "a4f4808a-ce94-48fa-b477-0707647f6ac9",
+      "comment": "",
+      "command": "assertText",
+      "target": "css=[data-test=\"login-error\"]",
+      "targets": [],
+      "value": "Account non attivo"
+    }, {
+      "id": "9ab19cf1-865b-4eac-89c5-40af5007af5e",
       "comment": "",
       "command": "open",
       "target": "/profilo",
       "targets": [],
       "value": ""
     }, {
-      "id": "b30004a6-3d86-478d-a110-ee73af106ee1",
+      "id": "abcc4aea-15bb-47c7-b82b-5376b6469560",
       "comment": "",
-      "command": "click",
-      "target": "css=*[data-test=\"salva-profilo\"]",
-      "targets": [
-        ["css=*[data-test=\"salva-profilo\"]", "css:data-attr"],
-        ["css=.profile-form-actions:nth-child(8) > .profile-btn-primary", "css:finder"],
-        ["xpath=//button[@type='submit']", "xpath:attributes"],
-        ["xpath=//div[@id='root']/div/div/main/section/form/div[8]/button", "xpath:idRelative"],
-        ["xpath=//div[8]/button", "xpath:position"],
-        ["xpath=//button[contains(.,'Salva modifiche')]", "xpath:innerText"]
-      ],
-      "value": ""
-    }, {
-      "id": "0c6e9a39-186f-41da-a92e-d255d52db135",
-      "comment": "",
-      "command": "mouseOver",
-      "target": "css=*[data-test=\"salva-profilo\"]",
-      "targets": [
-        ["css=*[data-test=\"salva-profilo\"]", "css:data-attr"],
-        ["css=.profile-form-actions:nth-child(8) > .profile-btn-primary", "css:finder"],
-        ["xpath=//button[@type='submit']", "xpath:attributes"],
-        ["xpath=//div[@id='root']/div/div/main/section/form/div[8]/button", "xpath:idRelative"],
-        ["xpath=//div[8]/button", "xpath:position"],
-        ["xpath=//button[contains(.,'Salva modifiche')]", "xpath:innerText"]
-      ],
-      "value": ""
-    }, {
-      "id": "75bc2cb1-e9a0-47f3-9094-15257025ab4c",
-      "comment": "",
-      "command": "mouseOut",
-      "target": "css=*[data-test=\"salva-profilo\"]",
-      "targets": [
-        ["css=*[data-test=\"salva-profilo\"]", "css:data-attr"],
-        ["css=.profile-form-actions:nth-child(8) > .profile-btn-primary", "css:finder"],
-        ["xpath=//button[@type='submit']", "xpath:attributes"],
-        ["xpath=//div[@id='root']/div/div/main/section/form/div[8]/button", "xpath:idRelative"],
-        ["xpath=//div[8]/button", "xpath:position"],
-        ["xpath=//button[contains(.,'Salva modifiche')]", "xpath:innerText"]
-      ],
-      "value": ""
-    }, {
-      "id": "4c7c32b2-c412-4271-ab7d-dab3c9a34b57",
-      "comment": "",
-      "command": "assertText",
-      "target": "css=[data-test=\"profile-error\"]",
+      "command": "pause",
+      "target": "1000",
       "targets": [],
-      "value": "Account disattivato"
+      "value": ""
+    }, {
+      "id": "2355d8b4-3a42-472e-82d4-71bc25b2a8b3",
+      "comment": "",
+      "command": "assertElementNotPresent",
+      "target": "css=[data-test=\"salva-profilo\"]",
+      "targets": [],
+      "value": ""
     }]
   }],
   "suites": [{

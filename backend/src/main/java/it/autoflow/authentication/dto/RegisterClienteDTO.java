@@ -1,5 +1,6 @@
 package it.autoflow.authentication.dto;
 
+import it.autoflow.authentication.utils.PasswordValida;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 
@@ -19,7 +20,7 @@ public class RegisterClienteDTO {
     private String email;
 
     @NotBlank(message = "La password è obbligatoria.")
-    @Size(min = 8, message = "La password deve contenere almeno 8 caratteri.")
+    @PasswordValida
     private String password;
 
     @NotBlank(message = "Il numero di telefono è obbligatorio.")

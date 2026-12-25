@@ -1,5 +1,6 @@
 package it.autoflow.configuration.entity;
 
+import java.math.BigDecimal;
 import it.autoflow.user.entity.Cliente;
 import it.autoflow.vehicle.entity.Veicolo;
 import jakarta.persistence.*;
@@ -36,11 +37,11 @@ public class Configurazione {
     )
     private Set<OptionalAccessorio> optional = new HashSet<>();
 
-    @Column(nullable = false)
-    private Double prezzoBase;
+    @Column(precision = 12, scale = 2, nullable = false)
+    private BigDecimal prezzoBase;
 
-    @Column(nullable = false)
-    private Double prezzoTotale;
+    @Column(precision = 12, scale = 2, nullable = false)
+    private BigDecimal prezzoTotale;
 
     private String note;
 

@@ -129,7 +129,7 @@
       "command": "assertText",
       "target": "css=[data-test=\"login-error\"]",
       "targets": [],
-      "value": "Utente non trovato"
+      "value": "Credenziali non valide"
     }]
   }, {
     "id": "TC1_05",
@@ -168,7 +168,7 @@
       "command": "assertText",
       "target": "css=[data-test=\"login-error\"]",
       "targets": [],
-      "value": "Password errata"
+      "value": "Credenziali non valide"
     }]
   }, {
     "id": "TC1_06",
@@ -211,42 +211,42 @@
     }]
   }, {
     "id": "TC1_07",
-    "name": "TC1_07_login_account_non_attivo_password_corretta_mustChangePassword_true",
+    "name": "TC1_07_login_account_non_attivo_password_corretta_accesso_negato",
     "commands": [{
-      "id": "tc1_07_cmd_1",
+      "id": "139bd06b-9013-462f-b6ec-14753fbfc604",
       "comment": "",
       "command": "open",
       "target": "/login",
       "targets": [],
       "value": ""
     }, {
-      "id": "tc1_07_cmd_2",
+      "id": "a51a9565-e1b4-4b9c-b030-44a39600c477",
       "comment": "",
       "command": "type",
       "target": "css=[data-test=\"login-email\"]",
       "targets": [],
       "value": "chiara.nonattiva@example.com"
     }, {
-      "id": "tc1_07_cmd_3",
+      "id": "4ce58c3a-50d3-4548-b100-da814df48193",
       "comment": "",
       "command": "type",
       "target": "css=[data-test=\"login-password\"]",
       "targets": [],
       "value": "Cliente123!"
     }, {
-      "id": "tc1_07_cmd_4",
+      "id": "cdca013c-1c5c-4012-b201-94b8c1d6c674",
       "comment": "",
       "command": "click",
       "target": "css=[data-test=\"login-submit\"]",
       "targets": [],
       "value": ""
     }, {
-      "id": "tc1_07_cmd_5",
+      "id": "43dad4fd-af3e-450f-a585-18767d8c294c",
       "comment": "",
-      "command": "executeScript",
-      "target": "if (!window.location.pathname.includes('/password/first-change')) {   throw new Error('Atteso /password/first-change, trovato: ' + window.location.pathname); }",
+      "command": "assertText",
+      "target": "css=[data-test=\"login-error\"]",
       "targets": [],
-      "value": ""
+      "value": "Account non attivo"
     }]
   }, {
     "id": "TC1_08",
@@ -279,6 +279,13 @@
       "target": "css=[data-test=\"login-submit\"]",
       "targets": [],
       "value": ""
+    }, {
+      "id": "ee86224f-a9f5-4da8-a5ac-60cc3fe5452e",
+      "comment": "",
+      "command": "waitForElementNotPresent",
+      "target": "css=[data-test=\"login-submit\"]",
+      "targets": [],
+      "value": "5000"
     }, {
       "id": "tc1_08_cmd_5",
       "comment": "",
@@ -337,18 +344,26 @@
       "targets": [],
       "value": ""
     }, {
+      "id": "5f96a3e9-5934-4326-89b3-2b71ef89647e",
+      "comment": "",
+      "command": "waitForElementNotPresent",
+      "target": "css=[data-test=\"login-submit\"]",
+      "targets": [],
+      "value": "5000"
+    }, {
       "id": "e26e4e3a-2fa0-441a-af05-19382a36578a",
       "comment": "",
       "command": "click",
       "target": "css=*[data-test=\"logout-button\"]",
-      "targets": [
-        ["css=*[data-test=\"logout-button\"]", "css:data-attr"],
-        ["css=.showroom-logout-btn", "css:finder"],
-        ["xpath=//div[@id='root']/div/div/header/nav/div/button", "xpath:idRelative"],
-        ["xpath=//button", "xpath:position"],
-        ["xpath=//button[contains(.,'Logout')]", "xpath:innerText"]
-      ],
+      "targets": [["css=*[data-test=\"logout-button\"]", "css:data-attr"], ["css=.showroom-logout-btn", "css:finder"], ["xpath=//div[@id='root']/div/div/header/nav/div/button", "xpath:idRelative"], ["xpath=//button", "xpath:position"], ["xpath=//button[contains(.,'Logout')]", "xpath:innerText"]],
       "value": ""
+    }, {
+      "id": "58223fa0-628b-4b58-8985-79a7e18a275e",
+      "comment": "",
+      "command": "waitForElementNotPresent",
+      "target": "css=[data-test=\"logout-button\"]",
+      "targets": [],
+      "value": "5000"
     }]
   }, {
     "id": "TC1_11",
@@ -381,6 +396,13 @@
       "target": "css=[data-test=\"login-submit\"]",
       "targets": [],
       "value": ""
+    }, {
+      "id": "99caf8c3-d973-4fb7-94b3-3648d6de90d8",
+      "comment": "",
+      "command": "waitForElementNotPresent",
+      "target": "css=[data-test=\"login-submit\"]",
+      "targets": [],
+      "value": "5000"
     }, {
       "id": "c3a17cd2-526c-4886-949e-20b19318ab51",
       "comment": "",
@@ -421,6 +443,13 @@
       "targets": [],
       "value": ""
     }, {
+      "id": "11e9808d-8a6b-4f5c-a23a-fcee23fc0eaf",
+      "comment": "",
+      "command": "waitForElementNotPresent",
+      "target": "css=[data-test=\"login-submit\"]",
+      "targets": [],
+      "value": "5000"
+    }, {
       "id": "tc1_12_cmd_5",
       "comment": "",
       "command": "executeScript",
@@ -434,6 +463,13 @@
       "target": "css=[data-test=\"logout-button\"]",
       "targets": [],
       "value": ""
+    }, {
+      "id": "41b95a18-875b-4bcd-b6b8-85ffe57f581e",
+      "comment": "",
+      "command": "waitForElementNotPresent",
+      "target": "css=[data-test=\"logout-button\"]",
+      "targets": [],
+      "value": "5000"
     }, {
       "id": "tc1_12_cmd_7",
       "comment": "",

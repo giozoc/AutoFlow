@@ -1,6 +1,7 @@
 // src/pages/proposal/AdminPropostaEditPage.tsx
 
 import { useEffect, useState } from 'react'
+import { messaggioErrore } from '../../services/errorMessage'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getProposta, updateProposta } from '../../services/proposalService'
 import { getConfigurazioneById } from '../../services/configurationService'
@@ -121,7 +122,7 @@ const AdminPropostaEditPage: React.FC = () => {
             setInfo('Proposta aggiornata con successo.')
         } catch (e) {
             console.error(e)
-            setError('Errore durante il salvataggio della proposta.')
+            setError(messaggioErrore(e, 'Errore durante il salvataggio della proposta.'))
         } finally {
             setSaving(false)
         }
@@ -507,9 +508,9 @@ const AdminPropostaEditPage: React.FC = () => {
                                         Chilometraggio:
                                     </span>{' '}
                                     <span className="aprop-value-inline">
-                                        {veicolo.chilometraggio.toLocaleString(
+                                        {veicolo.chilometraggio?.toLocaleString(
                                             'it-IT',
-                                        )}{' '}
+                                        ) ?? 'n.d.'}{' '}
                                         km
                                     </span>
                                 </p>

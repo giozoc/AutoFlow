@@ -35,9 +35,6 @@ public class ShowroomServiceImpl implements ShowroomService {
                                 || filtro.getModello().isBlank()
                                 || v.getModello().equalsIgnoreCase(filtro.getModello())
                 )
-                // 👇 qui dipende dal tipo di prezzoBase / prezzoMin/Max:
-                // se usi BigDecimal, usa compareTo come sotto.
-                // se usi double/Double puoi lasciare >= e <=
                 .filter(v ->
                         filtro.getPrezzoMin() == null
                                 || v.getPrezzoBase().compareTo(filtro.getPrezzoMin()) >= 0

@@ -1,5 +1,6 @@
 package it.autoflow.invoice.service;
 
+import java.math.BigDecimal;
 import it.autoflow.commons.entity.DocumentoPDF;
 import it.autoflow.commons.repository.DocumentoPDFRepository;
 import it.autoflow.commons.service.PdfDocumentService;
@@ -67,7 +68,7 @@ class FatturaServiceImplTest {
         Proposta proposta = new Proposta();
         proposta.setId(10L);
         proposta.setCliente(cliente);
-        proposta.setPrezzoProposta(25_000.0);
+        proposta.setPrezzoProposta(new BigDecimal("25000.00"));
         proposta.setStato(StatoProposta.COMPLETATA);
         proposta.setDataCreazione(LocalDateTime.now());
 
@@ -98,7 +99,7 @@ class FatturaServiceImplTest {
                     setDataEmissione(LocalDate.now());
                     setCliente(cliente);
                     setProposta(proposta);
-                    setImportoTotale(25_000.0);
+                    setImportoTotale(new BigDecimal("25000.00"));
                 }})
         );
 
@@ -116,7 +117,7 @@ class FatturaServiceImplTest {
         assertEquals(prefix + "001", result.getNumeroFattura());
         assertEquals(1L, result.getClienteId());
         assertEquals(10L, result.getPropostaId());
-        assertEquals(25_000.0, result.getImportoTotale());
+        assertEquals(0, new BigDecimal("25000").compareTo(result.getImportoTotale()));
         assertEquals(999L, result.getDocumentoPdfId());
 
         // verifichiamo che il PDF sia stato generato
@@ -151,7 +152,7 @@ class FatturaServiceImplTest {
         Proposta proposta = new Proposta();
         proposta.setId(10L);
         proposta.setCliente(cliente);
-        proposta.setPrezzoProposta(20_000.0);
+        proposta.setPrezzoProposta(new BigDecimal("20000.00"));
         proposta.setStato(StatoProposta.BOZZA); // NON confermata
 
         given(propostaRepository.findById(10L)).willReturn(Optional.of(proposta));
@@ -180,7 +181,7 @@ class FatturaServiceImplTest {
         Proposta proposta = new Proposta();
         proposta.setId(10L);
         proposta.setCliente(cliente);
-        proposta.setPrezzoProposta(30_000.0);
+        proposta.setPrezzoProposta(new BigDecimal("30000.00"));
         proposta.setStato(StatoProposta.COMPLETATA);
 
         given(propostaRepository.findById(10L)).willReturn(Optional.of(proposta));

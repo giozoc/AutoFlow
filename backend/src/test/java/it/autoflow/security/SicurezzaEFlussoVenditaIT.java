@@ -1,5 +1,6 @@
 package it.autoflow.security;
 
+import java.math.BigDecimal;
 import it.autoflow.authentication.dto.LoginRequestDTO;
 import it.autoflow.authentication.service.AuthenticationService;
 import it.autoflow.authentication.utils.PasswordHasher;
@@ -66,14 +67,14 @@ class SicurezzaEFlussoVenditaIT {
         veicolo = new Veicolo();
         veicolo.setMarca("Fiat");
         veicolo.setModello("Panda");
-        veicolo.setPrezzoBase(17_000.0);
+        veicolo.setPrezzoBase(new BigDecimal("17000.00"));
         veicolo = veicoloRepository.save(veicolo);
 
         configurazione = new Configurazione();
         configurazione.setCliente(anna);
         configurazione.setVeicolo(veicolo);
-        configurazione.setPrezzoBase(17_000.0);
-        configurazione.setPrezzoTotale(18_300.0);
+        configurazione.setPrezzoBase(new BigDecimal("17000.00"));
+        configurazione.setPrezzoTotale(new BigDecimal("18300.00"));
         configurazione.setDataCreazione(LocalDateTime.now());
         configurazione = configurazioneRepository.save(configurazione);
     }
@@ -222,5 +223,88 @@ class SicurezzaEFlussoVenditaIT {
         String token = login(addetto);
         addetto.setAttivo(false);
         mvc.perform(get("/clienti").header("Authorization", token)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void passwordNonValida_rifiutataDaOgniEndpoint() throws Exception {
+        String addettoJson = """
+                {"nome":"A","cognome":"B","matricola":"1","email":"nuovo@example.com","telefono":"3331112222",
+                 "attivo":true,"ruolo":"ADDETTO_VENDITE","password":"%s"}
+                """;
+        String clienteJson = """
+                {"nome":"Carla","cognome":"Neri","email":"carla@example.com","password":"%s","telefono":"3331112222",
+                 "indirizzo":"Via Esempio 1","codiceFiscale":"NRECRL90A41H703X","dataNascita":"1990-01-01"}
+                """;
+        String token = "{\"token\":\"inventato\",\"nuovaPassword\":\"%s\"}";
+        for (String password : new String[]{"Abc123!", "a".repeat(73)}) {
+            mvc.perform(json(post("/auth/register/cliente"), clienteJson.formatted(password)))
+                    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").isNotEmpty());
+            mvc.perform(json(post("/auth/password/reset-confirm"), token.formatted(password)))
+                    .andExpect(status().isBadRequest());
+            mvc.perform(json(post("/auth/password/first-change"), token.formatted(password)))
+                    .andExpect(status().isBadRequest());
+            come(admin, json(post("/staff"), addettoJson.formatted(password))).andExpect(status().isBadRequest());
+            come(admin, json(put("/staff/{id}", addetto.getId()), addettoJson.formatted(password)))
+                    .andExpect(status().isBadRequest());
+        }
+        assertTrue(userRepository.findByUsername("carla@example.com").isEmpty());
+        mvc.perform(json(post("/auth/register/cliente"), clienteJson.formatted("Abc1234!")))
+                .andExpect(status().is2xxSuccessful());
+        assertTrue(userRepository.findByUsername("carla@example.com").isPresent());
+    }
+
+    @Test
+    void statoDelVeicolo_aManoSoloTraDisponibileENonVisibile() throws Exception {
+        cambiaStato("NON_VISIBILE").andExpect(status().isOk());
+        cambiaStato("DISPONIBILE").andExpect(status().isOk());
+        cambiaStato("OPZIONATO").andExpect(status().isConflict());
+        cambiaStato("VENDUTO").andExpect(status().isConflict());
+        come(addetto, json(post("/veicoli"), veicoloJson("VENDUTO"))).andExpect(status().isConflict());
+
+        for (StatoVeicolo gestito : new StatoVeicolo[]{StatoVeicolo.OPZIONATO, StatoVeicolo.VENDUTO}) {
+            veicolo.setStato(gestito);
+            cambiaStato("DISPONIBILE").andExpect(status().isConflict()).andExpect(jsonPath("$.message").isNotEmpty());
+            come(addetto, json(put("/veicoli/{id}", veicolo.getId()), veicoloJson("DISPONIBILE")))
+                    .andExpect(status().isConflict());
+            assertEquals(gestito, veicolo.getStato());
+            // Gli altri dati restano modificabili se lo stato non cambia
+            come(addetto, json(put("/veicoli/{id}", veicolo.getId()), veicoloJson(gestito.name())))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.prezzoBase").value(16_500.0));
+        }
+    }
+
+    private ResultActions cambiaStato(String stato) throws Exception {
+        return come(addetto, post("/veicoli/{id}/stato", veicolo.getId()).param("stato", stato));
+    }
+
+    private static String veicoloJson(String stato) {
+        return """
+                {"marca":"Fiat","modello":"Panda","anno":2024,"prezzoBase":16500.00,"stato":"%s","visibileAlPubblico":true}
+                """.formatted(stato);
+    }
+
+    @Test
+    void erroriPrevisti_rispostaConMessaggio() throws Exception {
+        String credenziali = "{\"email\":\"%s\",\"password\":\"%s\"}";
+        for (String corpo : new String[]{
+                credenziali.formatted("anna@example.com", "PasswordSbagliata!"),
+                credenziali.formatted("sconosciuta@example.com", PASSWORD)}) {
+            mvc.perform(json(post("/auth/login"), corpo)).andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.message").value("Credenziali non valide"));
+        }
+        come(anna, json(put("/clienti/{id}", anna.getId()), "{\"nome\":\"C\"}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("Nome troppo corto"));
+    }
+
+    /** H2 non produce questo errore: è la forma con cui MariaDB segnala il conflitto sul veicolo. */
+    @Test
+    void conflittoRilevatoDaMariaDB_trattatoComeModificaConcorrente() {
+        var gestore = new it.autoflow.commons.errori.GestoreErrori();
+        var conflitto = new org.springframework.jdbc.UncategorizedSQLException(
+                "update", null, new java.sql.SQLException("Record has changed since last read", "HY000", 1020));
+        var altro = new org.springframework.jdbc.UncategorizedSQLException(
+                "update", null, new java.sql.SQLException("Altro errore", "HY000", 1105));
+        assertTrue(gestore.modificaConcorrente(conflitto).get("message").contains("appena modificato"));
+        assertThrows(org.springframework.dao.DataAccessException.class, () -> gestore.modificaConcorrente(altro));
     }
 }

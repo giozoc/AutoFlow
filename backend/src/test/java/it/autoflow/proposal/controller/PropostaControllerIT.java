@@ -1,5 +1,6 @@
 package it.autoflow.proposal.controller;
 
+import java.math.BigDecimal;
 import it.autoflow.configuration.entity.Configurazione;
 import it.autoflow.configuration.repository.ConfigurazioneRepository;
 import it.autoflow.proposal.entity.StatoProposta;
@@ -77,7 +78,7 @@ class PropostaControllerIT {
         Veicolo v = new Veicolo();
         v.setMarca("Fiat");
         v.setModello("Panda");
-        v.setPrezzoBase(15000.0);
+        v.setPrezzoBase(new BigDecimal("15000.00"));
         v.setStato(StatoVeicolo.DISPONIBILE);
         v.setVisibileAlPubblico(true);
         v = veicoloRepository.save(v);
@@ -86,8 +87,8 @@ class PropostaControllerIT {
         Configurazione conf = new Configurazione();
         conf.setCliente(cliente);
         conf.setVeicolo(v);
-        conf.setPrezzoBase(15000.0);
-        conf.setPrezzoTotale(17000.0);
+        conf.setPrezzoBase(new BigDecimal("15000.00"));
+        conf.setPrezzoTotale(new BigDecimal("17000.00"));
         conf.setDataCreazione(LocalDateTime.now());
         conf.setUltimaModifica(LocalDateTime.now());
         conf = configurazioneRepository.save(conf);

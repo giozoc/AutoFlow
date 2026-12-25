@@ -1,5 +1,6 @@
 package it.autoflow.statistics.dto;
 
+import java.math.BigDecimal;
 import lombok.Data;
 
 @Data
@@ -21,8 +22,8 @@ public class DashboardStatisticsDTO {
     private Long proposteCompletate;
 
     // --- Fatture / fatturato ---
-    private Double fatturatoTotale;
-    private Double fatturatoAnnoCorrente;
-    private Double fatturatoMeseCorrente;
+    private BigDecimal fatturatoTotale;
+    private BigDecimal fatturatoAnnoCorrente;
+    private BigDecimal fatturatoMeseCorrente;
     private Long fattureNonPagate;
 }

@@ -4,19 +4,35 @@ import it.autoflow.vehicle.dto.VeicoloDTO;
 import it.autoflow.vehicle.entity.StatoVeicolo;
 import it.autoflow.vehicle.entity.Veicolo;
 import it.autoflow.vehicle.repository.VeicoloRepository;
+import it.autoflow.commons.errori.StatoVeicoloNonModificabileException;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class VeicoloServiceImpl implements VeicoloService {
 
+    /** Gli altri stati (OPZIONATO e VENDUTO) cambiano solo insieme alla proposta. */
+    private static final Set<StatoVeicolo> STATI_MANUALI =
+            EnumSet.of(StatoVeicolo.DISPONIBILE, StatoVeicolo.NON_VISIBILE);
+
     private final VeicoloRepository veicoloRepository;
 
     @Override
     public Veicolo create(Veicolo entity) {
+        entity.setId(null);
+        if (entity.getStato() == null) {
+            entity.setStato(StatoVeicolo.DISPONIBILE);
+        }
+        if (!STATI_MANUALI.contains(entity.getStato())) {
+            throw new StatoVeicoloNonModificabileException();
+        }
         return veicoloRepository.save(entity);
     }
 
@@ -26,9 +42,23 @@ public class VeicoloServiceImpl implements VeicoloService {
     }
 
     @Override
-    public Veicolo update(Long id, Veicolo entity) {
-        entity.setId(id);
-        return veicoloRepository.save(entity);
+    @Transactional
+    public Veicolo update(Long id, Veicolo dati) {
+        Veicolo v = veicoloRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Veicolo non trovato con id: " + id));
+        cambiaStatoManuale(v, dati.getStato());
+        v.setMarca(dati.getMarca());
+        v.setModello(dati.getModello());
+        v.setAnno(dati.getAnno());
+        v.setTarga(dati.getTarga());
+        v.setVin(dati.getVin());
+        v.setPrezzoBase(dati.getPrezzoBase());
+        v.setChilometraggio(dati.getChilometraggio());
+        v.setAlimentazione(dati.getAlimentazione());
+        v.setCambio(dati.getCambio());
+        v.setColoreEsterno(dati.getColoreEsterno());
+        v.setVisibileAlPubblico(dati.isVisibileAlPubblico());
+        return veicoloRepository.save(v);
     }
 
     @Override
@@ -44,11 +74,22 @@ public class VeicoloServiceImpl implements VeicoloService {
     }
 
     @Override
+    @Transactional
     public Veicolo changeState(Long veicoloId, StatoVeicolo nuovoStato) {
         Veicolo v = getById(veicoloId);
         if (v == null) return null;
-        v.setStato(nuovoStato);
+        cambiaStatoManuale(v, nuovoStato);
         return veicoloRepository.save(v);
+    }
+
+    private static void cambiaStatoManuale(Veicolo v, StatoVeicolo nuovo) {
+        if (nuovo == null || nuovo == v.getStato()) {
+            return;
+        }
+        if (!STATI_MANUALI.contains(v.getStato()) || !STATI_MANUALI.contains(nuovo)) {
+            throw new StatoVeicoloNonModificabileException();
+        }
+        v.setStato(nuovo);
     }
 
 
