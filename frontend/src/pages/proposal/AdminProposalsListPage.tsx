@@ -65,7 +65,7 @@ const AdminProposalsListPage: React.FC = () => {
                                     to="/admin/staff"
                                     className="adminprop-nav-link"
                                 >
-                                    Gestione addetti vendita
+                                    Gestione addetti vendite
                                 </Link>
                             )}
 
@@ -174,6 +174,7 @@ const AdminProposalsListPage: React.FC = () => {
                                                 {p.prezzoProposta.toLocaleString(
                                                     'it-IT',
                                                     {
+                                                        useGrouping: true,
                                                         style: 'currency',
                                                         currency: 'EUR',
                                                     },

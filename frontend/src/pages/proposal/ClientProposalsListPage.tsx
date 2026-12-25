@@ -143,6 +143,7 @@ const ClientProposalsListPage: React.FC = () => {
                                                     {p.prezzoProposta.toLocaleString(
                                                         'it-IT',
                                                         {
+                                                            useGrouping: true,
                                                             style: 'currency',
                                                             currency: 'EUR',
                                                         },

@@ -82,7 +82,7 @@ const AdminFattureListPage: React.FC = () => {
                                     to="/admin/staff"
                                     className="adminfat-nav-link"
                                 >
-                                    Gestione addetti vendita
+                                    Gestione addetti vendite
                                 </Link>
                             )}
 
@@ -191,6 +191,7 @@ const AdminFattureListPage: React.FC = () => {
                                                 {f.importoTotale.toLocaleString(
                                                     'it-IT',
                                                     {
+                                                        useGrouping: true,
                                                         style: 'currency',
                                                         currency: 'EUR',
                                                     },

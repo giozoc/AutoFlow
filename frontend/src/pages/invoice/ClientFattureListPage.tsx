@@ -156,6 +156,7 @@ const ClientFattureListPage: React.FC = () => {
                                                     {f.importoTotale.toLocaleString(
                                                         'it-IT',
                                                         {
+                                                            useGrouping: true,
                                                             style: 'currency',
                                                             currency: 'EUR',
                                                         },

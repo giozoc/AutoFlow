@@ -218,6 +218,7 @@ const ConfigurazioneRiepilogoPage: React.FC = () => {
                                 <span>Prezzo base:</span>{' '}
                                 <strong>
                                     {prezzoBase.toLocaleString('it-IT', {
+                                        useGrouping: true,
                                         style: 'currency',
                                         currency: 'EUR',
                                     })}
@@ -239,6 +240,7 @@ const ConfigurazioneRiepilogoPage: React.FC = () => {
                                 </span>
                                 <span className="cfg-riep-config-value cfg-riep-config-value--main">
                                     {prezzoTotale.toLocaleString('it-IT', {
+                                        useGrouping: true,
                                         style: 'currency',
                                         currency: 'EUR',
                                     })}
@@ -250,6 +252,7 @@ const ConfigurazioneRiepilogoPage: React.FC = () => {
                                 </span>
                                 <span className="cfg-riep-config-value">
                                     {extraOptional.toLocaleString('it-IT', {
+                                        useGrouping: true,
                                         style: 'currency',
                                         currency: 'EUR',
                                     })}

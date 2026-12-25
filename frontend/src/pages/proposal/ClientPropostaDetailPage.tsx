@@ -181,6 +181,7 @@ const ClientPropostaDetailPage: React.FC = () => {
                                     {proposta.prezzoProposta.toLocaleString(
                                         'it-IT',
                                         {
+                                            useGrouping: true,
                                             style: 'currency',
                                             currency: 'EUR',
                                         },
@@ -244,6 +245,7 @@ const ClientPropostaDetailPage: React.FC = () => {
                                     </span>{' '}
                                     <span className="prop-value-inline">
                                         {prezzoBase.toLocaleString('it-IT', {
+                                            useGrouping: true,
                                             style: 'currency',
                                             currency: 'EUR',
                                         })}
@@ -255,6 +257,7 @@ const ClientPropostaDetailPage: React.FC = () => {
                                     </span>{' '}
                                     <span className="prop-value-inline prop-value-inline--strong">
                                         {prezzoTotale.toLocaleString('it-IT', {
+                                            useGrouping: true,
                                             style: 'currency',
                                             currency: 'EUR',
                                         })}
@@ -268,6 +271,7 @@ const ClientPropostaDetailPage: React.FC = () => {
                                         {extraOptional.toLocaleString(
                                             'it-IT',
                                             {
+                                                useGrouping: true,
                                                 style: 'currency',
                                                 currency: 'EUR',
                                             },
@@ -319,7 +323,7 @@ const ClientPropostaDetailPage: React.FC = () => {
                                     </span>{' '}
                                     <span className="prop-value-inline">
                                         {veicolo.chilometraggio?.toLocaleString(
-                                            'it-IT',
+                                            'it-IT', { useGrouping: true }
                                         ) ?? 'n.d.'}{' '}
                                         km
                                     </span>
@@ -332,6 +336,7 @@ const ClientPropostaDetailPage: React.FC = () => {
                                         {veicolo.prezzoBase.toLocaleString(
                                             'it-IT',
                                             {
+                                                useGrouping: true,
                                                 style: 'currency',
                                                 currency: 'EUR',
                                             },
@@ -362,6 +367,7 @@ const ClientPropostaDetailPage: React.FC = () => {
                                                     {opt.prezzo.toLocaleString(
                                                         'it-IT',
                                                         {
+                                                            useGrouping: true,
                                                             style: 'currency',
                                                             currency: 'EUR',
                                                         },

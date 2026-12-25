@@ -293,14 +293,14 @@ const ShowroomPage: React.FC = () => {
                                         <p className="showroom-card-info">
                                             Prezzo base:{' '}
                                             {v.prezzoBase.toLocaleString(
-                                                'it-IT',
+                                                'it-IT', { useGrouping: true }
                                             )}{' '}
                                             €
                                         </p>
                                         <p className="showroom-card-info">
                                             Chilometraggio:{' '}
                                             {v.chilometraggio?.toLocaleString(
-                                                'it-IT',
+                                                'it-IT', { useGrouping: true }
                                             ) ?? 'n.d.'}{' '}
                                             km
                                         </p>

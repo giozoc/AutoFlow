@@ -67,7 +67,7 @@ const StatisticsPage: React.FC = () => {
                                     to="/admin/staff"
                                     className="adminstat-nav-link"
                                 >
-                                    Gestione addetti vendita
+                                    Gestione addetti vendite
                                 </Link>
                             )}
 
@@ -189,6 +189,7 @@ const StatisticsPage: React.FC = () => {
                                         {stats.fatturatoTotale.toLocaleString(
                                             'it-IT',
                                             {
+                                                useGrouping: true,
                                                 style: 'currency',
                                                 currency: 'EUR',
                                             },
@@ -203,6 +204,7 @@ const StatisticsPage: React.FC = () => {
                                         {stats.fatturatoAnnoCorrente.toLocaleString(
                                             'it-IT',
                                             {
+                                                useGrouping: true,
                                                 style: 'currency',
                                                 currency: 'EUR',
                                             },
@@ -217,6 +219,7 @@ const StatisticsPage: React.FC = () => {
                                         {stats.fatturatoMeseCorrente.toLocaleString(
                                             'it-IT',
                                             {
+                                                useGrouping: true,
                                                 style: 'currency',
                                                 currency: 'EUR',
                                             },

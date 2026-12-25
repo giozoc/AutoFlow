@@ -153,7 +153,7 @@ const OptionalListPage: React.FC = () => {
                                     to="/admin/staff"
                                     className="adminopt-nav-link"
                                 >
-                                    Gestione addetti vendita
+                                    Gestione addetti vendite
                                 </Link>
                             )}
 
@@ -371,7 +371,7 @@ const OptionalListPage: React.FC = () => {
                                             <td>{o.descrizione}</td>
                                             <td>
                                                 {o.prezzo.toLocaleString(
-                                                    'it-IT',
+                                                    'it-IT', { useGrouping: true }
                                                 )}{' '}
                                                 €
                                             </td>

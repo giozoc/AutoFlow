@@ -364,7 +364,7 @@ const ClientConfigurationPage: React.FC = () => {
                                                     <br />
                                                     <span className="mieconf-optional-price">
                                                         {o.prezzo.toLocaleString(
-                                                            'it-IT',
+                                                            'it-IT', { useGrouping: true }
                                                         )}{' '}
                                                         €
                                                     </span>
@@ -380,8 +380,8 @@ const ClientConfigurationPage: React.FC = () => {
                                         Prezzo base
                                     </label>
                                     <input
-                                        type="number"
-                                        value={form.prezzoBase ?? 0}
+                                        type="text"
+                                        value={`${(form.prezzoBase ?? 0).toLocaleString('it-IT', { useGrouping: true })} €`}
                                         readOnly
                                         className="mieconf-input-readonly"
                                     />
@@ -392,8 +392,8 @@ const ClientConfigurationPage: React.FC = () => {
                                         Prezzo totale
                                     </label>
                                     <input
-                                        type="number"
-                                        value={form.prezzoTotale ?? 0}
+                                        type="text"
+                                        value={`${(form.prezzoTotale ?? 0).toLocaleString('it-IT', { useGrouping: true })} €`}
                                         readOnly
                                         className="mieconf-input-readonly mieconf-input-strong"
                                     />
@@ -455,7 +455,7 @@ const ClientConfigurationPage: React.FC = () => {
                                                 <td>{cfg.veicoloId}</td>
                                                 <td>
                                                     {cfg.prezzoTotale?.toLocaleString(
-                                                        'it-IT',
+                                                        'it-IT', { useGrouping: true }
                                                     )}{' '}
                                                     €
                                                 </td>

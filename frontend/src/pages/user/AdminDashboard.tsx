@@ -43,7 +43,7 @@ const AdminDashboard: React.FC = () => {
                                     to="/admin/staff"
                                     className="admindash-nav-link"
                                 >
-                                    Gestione addetti vendita
+                                    Gestione addetti vendite
                                 </Link>
                             )}
 

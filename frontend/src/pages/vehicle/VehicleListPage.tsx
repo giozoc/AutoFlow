@@ -209,7 +209,7 @@ const VehicleListPage: React.FC = () => {
                                     to="/admin/staff"
                                     className="adminveh-nav-link"
                                 >
-                                    Gestione addetti vendita
+                                    Gestione addetti vendite
                                 </Link>
                             )}
 

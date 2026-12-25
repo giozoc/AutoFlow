@@ -263,7 +263,7 @@ const ConfigurationListPage: React.FC = () => {
                                     to="/admin/staff"
                                     className="admincfg-nav-link"
                                 >
-                                    Gestione addetti vendita
+                                    Gestione addetti vendite
                                 </Link>
                             )}
 
@@ -463,7 +463,7 @@ const ConfigurationListPage: React.FC = () => {
                                                     <br />
                                                     <span className="admincfg-optional-price">
                                                         {o.prezzo.toLocaleString(
-                                                            'it-IT',
+                                                            'it-IT', { useGrouping: true }
                                                         )}{' '}
                                                         €
                                                     </span>
@@ -479,8 +479,8 @@ const ConfigurationListPage: React.FC = () => {
                                         Prezzo base
                                     </label>
                                     <input
-                                        type="number"
-                                        value={form.prezzoBase ?? 0}
+                                        type="text"
+                                        value={`${(form.prezzoBase ?? 0).toLocaleString('it-IT', { useGrouping: true })} €`}
                                         readOnly
                                         className="admincfg-input"
                                     />
@@ -491,8 +491,8 @@ const ConfigurationListPage: React.FC = () => {
                                         Prezzo totale
                                     </label>
                                     <input
-                                        type="number"
-                                        value={form.prezzoTotale ?? 0}
+                                        type="text"
+                                        value={`${(form.prezzoTotale ?? 0).toLocaleString('it-IT', { useGrouping: true })} €`}
                                         readOnly
                                         className="admincfg-input admincfg-input--bold"
                                     />
@@ -576,13 +576,13 @@ const ConfigurationListPage: React.FC = () => {
                                                 </td>
                                                 <td>
                                                     {cfg.prezzoBase.toLocaleString(
-                                                        'it-IT',
+                                                        'it-IT', { useGrouping: true }
                                                     )}{' '}
                                                     €
                                                 </td>
                                                 <td>
                                                     {cfg.prezzoTotale.toLocaleString(
-                                                        'it-IT',
+                                                        'it-IT', { useGrouping: true }
                                                     )}{' '}
                                                     €
                                                 </td>

@@ -390,6 +390,7 @@ const AdminPropostaEditPage: React.FC = () => {
                                             {fattura.importoTotale.toLocaleString(
                                                 'it-IT',
                                                 {
+                                                    useGrouping: true,
                                                     style: 'currency',
                                                     currency: 'EUR',
                                                 },
@@ -397,10 +398,11 @@ const AdminPropostaEditPage: React.FC = () => {
                                             (imponibile{' '}
                                             {fattura.imponibile.toLocaleString(
                                                 'it-IT',
-                                                { style: 'currency', currency: 'EUR' },
+                                                { useGrouping: true, style: 'currency', currency: 'EUR' },
                                             )}
                                             , IVA{' '}
                                             {fattura.iva.toLocaleString('it-IT', {
+                                                useGrouping: true,
                                                 style: 'currency',
                                                 currency: 'EUR',
                                             })}
@@ -434,6 +436,7 @@ const AdminPropostaEditPage: React.FC = () => {
                                     </span>{' '}
                                     <span className="aprop-value-inline">
                                         {prezzoBase.toLocaleString('it-IT', {
+                                            useGrouping: true,
                                             style: 'currency',
                                             currency: 'EUR',
                                         })}
@@ -445,6 +448,7 @@ const AdminPropostaEditPage: React.FC = () => {
                                     </span>{' '}
                                     <span className="aprop-value-inline aprop-value-inline--strong">
                                         {prezzoTotale.toLocaleString('it-IT', {
+                                            useGrouping: true,
                                             style: 'currency',
                                             currency: 'EUR',
                                         })}
@@ -458,6 +462,7 @@ const AdminPropostaEditPage: React.FC = () => {
                                         {extraOptional.toLocaleString(
                                             'it-IT',
                                             {
+                                                useGrouping: true,
                                                 style: 'currency',
                                                 currency: 'EUR',
                                             },
@@ -509,7 +514,7 @@ const AdminPropostaEditPage: React.FC = () => {
                                     </span>{' '}
                                     <span className="aprop-value-inline">
                                         {veicolo.chilometraggio?.toLocaleString(
-                                            'it-IT',
+                                            'it-IT', { useGrouping: true }
                                         ) ?? 'n.d.'}{' '}
                                         km
                                     </span>
@@ -522,6 +527,7 @@ const AdminPropostaEditPage: React.FC = () => {
                                         {veicolo.prezzoBase.toLocaleString(
                                             'it-IT',
                                             {
+                                                useGrouping: true,
                                                 style: 'currency',
                                                 currency: 'EUR',
                                             },
@@ -555,6 +561,7 @@ const AdminPropostaEditPage: React.FC = () => {
                                                     {opt.prezzo.toLocaleString(
                                                         'it-IT',
                                                         {
+                                                            useGrouping: true,
                                                             style: 'currency',
                                                             currency: 'EUR',
                                                         },

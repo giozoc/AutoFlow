@@ -151,7 +151,7 @@ const ClientListPage: React.FC = () => {
                                     to="/admin/staff"
                                     className="admincli-nav-link"
                                 >
-                                    Gestione addetti vendita
+                                    Gestione addetti vendite
                                 </Link>
                             )}
 
